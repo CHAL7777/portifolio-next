@@ -11,7 +11,7 @@ export default function Skills() {
           kicker="Stack"
           id="skills-title"
           title="Tools I reach for, grouped by where they sit."
-          lede="No percentage bars. These are the technologies I've shipped with — each one appears in at least one project on this page."
+          lede="No percentage bars. Grouped by layer — from frontend interfaces I ship daily to backend and database systems across my engineering work."
         />
 
         <div className="mt-12 grid gap-px border border-[var(--line)] bg-[var(--line)] md:grid-cols-2 lg:mt-16 xl:grid-cols-4">

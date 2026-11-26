@@ -94,6 +94,20 @@ export default function Contact() {
                   <input id="contact-email" name="email" type="email" required autoComplete="email" className="input-field" placeholder="you@company.com" />
                 </div>
                 <div className="blueprint-field sm:col-span-2">
+                  <label htmlFor="contact-company" className="meta-mono">
+                    Company <span className="normal-case text-[var(--muted)]">(optional)</span>
+                  </label>
+                  <input
+                    id="contact-company"
+                    name="company"
+                    type="text"
+                    maxLength={120}
+                    autoComplete="organization"
+                    className="input-field"
+                    placeholder="Where you work, if relevant"
+                  />
+                </div>
+                <div className="blueprint-field sm:col-span-2">
                   <label htmlFor="contact-message" className="meta-mono">
                     Message
                   </label>
@@ -107,10 +121,11 @@ export default function Contact() {
                     placeholder="What are you building, and where could I help?"
                   />
                 </div>
-                {/* Honeypot: hidden from people, filled by bots, rejected by the API. */}
+                {/* Honeypot: hidden from people, filled by bots, silently dropped by the API.
+                    Deliberately NOT named "company" — that's now a real field. */}
                 <div className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
-                  <label htmlFor="contact-company">Company</label>
-                  <input id="contact-company" name="company" type="text" tabIndex={-1} autoComplete="off" />
+                  <label htmlFor="contact-website">Website</label>
+                  <input id="contact-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
                 </div>
               </div>
 

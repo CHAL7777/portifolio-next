@@ -6,7 +6,10 @@ type ContactPayload = {
   projectType?: string;
   budget?: string;
   message?: string;
+  /** Real, optional field. */
   company?: string;
+  /** Honeypot — only bots fill it in. */
+  website?: string;
   source?: string;
 };
 
@@ -23,13 +26,15 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "Invalid JSON payload." }, { status: 400 });
   }
 
-  if (payload.company) {
+  // Honeypot tripped: pretend success so bots don't retry.
+  if (payload.website) {
     return NextResponse.json({ ok: true });
   }
 
   const name = String(payload.name || "").trim();
   const email = String(payload.email || "").trim();
   const message = String(payload.message || "").trim();
+  const company = String(payload.company || "").trim().slice(0, 120) || undefined;
 
   if (name.length < 2 || !isValidEmail(email) || message.length < 10) {
     return NextResponse.json({ ok: false, error: "Name, email, and message are required." }, { status: 400 });
@@ -43,6 +48,8 @@ export async function POST(request: Request) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         ...payload,
+        website: undefined,
+        company,
         receivedAt: new Date().toISOString(),
       }),
     });
@@ -54,6 +61,7 @@ export async function POST(request: Request) {
     console.info("Portfolio contact submission", {
       name,
       email,
+      company,
       projectType: payload.projectType,
       budget: payload.budget,
       message,

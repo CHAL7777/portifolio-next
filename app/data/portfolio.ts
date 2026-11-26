@@ -91,7 +91,7 @@ export const skillGroups: SkillGroup[] = [
   },
   {
     title: "Database",
-    note: "Relational modelling first. Constraints over conventions; queries I can explain.",
+    note: "Relational modeling first. Constraints over conventions; queries I can explain.",
     skills: [
       { name: "PostgreSQL", Icon: SiPostgresql },
       { name: "MySQL", Icon: SiMysql },
@@ -116,6 +116,19 @@ export const skillGroups: SkillGroup[] = [
    Projects — case studies backed by real deployments
    ───────────────────────────────────────────────────────── */
 
+/**
+ * One outcome in the case-study "Result" strip.
+ * `value: null` means "not measured yet": the item renders as a dashed TODO
+ * placeholder in development and is hidden in production builds, so an
+ * unmeasured number never ships.
+ */
+export type ProjectMetric = {
+  label: string;
+  value: string | null;
+  /** Optional context shown under the value, e.g. "mobile, PageSpeed Insights". */
+  note?: string;
+};
+
 export type Project = {
   slug: string;
   title: string;
@@ -134,14 +147,37 @@ export type Project = {
   features: string[];
   architecture: string;
   decisions: string[];
-  challenge: string;
+  /** 07 · Hardest part — the bottleneck AND the fix that was actually shipped. */
+  challenge: { bottleneck: string; fix: string };
+  /**
+   * 08 · What broke along the way (bugs, wrong assumptions, rework).
+   * Only you know this history, so `null` = not written yet: it renders as a
+   * TODO in development and is omitted from production builds.
+   */
+  whatBroke: string | null;
+  /** 08 · What I'd change if I rebuilt it today. */
+  doDifferently: string;
   lessons: string;
   result: string;
+  /** 09 · Small structured outcomes strip. */
+  metrics: ProjectMetric[];
   technologies: string[];
   liveUrl: string;
   /** Only set when a public repository actually exists. */
   sourceUrl?: string;
+  /**
+   * Set to "private" when the code exists but the repo isn't public, so the
+   * card shows a muted "Private repo" badge instead of a missing Source link.
+   */
+  repoVisibility?: "private";
 };
+
+/** Lighthouse / LCP placeholders shared by every project until measured. */
+const unmeasuredPerf = (): ProjectMetric[] => [
+  // TODO(metrics): run PageSpeed Insights (mobile) on the live URL and fill these in.
+  { label: "Lighthouse perf", value: null, note: "mobile" },
+  { label: "LCP", value: null, note: "mobile, p75" },
+];
 
 export const projects: Project[] = [
   {
@@ -149,15 +185,17 @@ export const projects: Project[] = [
     title: "SoleFlow Footwear Store",
     category: "Commerce",
     year: "2026",
-    role: "Full-stack developer",
+    // Frontend only: the repo is a Vite + React SPA with static product data
+    // and localStorage persistence — no server or database layer.
+    role: "Frontend developer",
     status: "Live",
     featured: true,
     image: "/docs/nike.png",
     imageAlt:
-      "SoleFlow storefront home page with a featured sneaker, price, quick-add button, and a strip of related products.",
+      "SoleFlow storefront home page showing a featured sneaker, price, quick-add button, and category filters.",
     accent: "#2dd4bf",
     summary:
-      "A sneaker storefront built around fast catalogue scanning, product detail pages, and a cart and wishlist that survive navigation.",
+      "A sneaker storefront built around fast catalog scanning, product detail pages, and a cart and wishlist that survive navigation.",
     problem:
       "Footwear shoppers compare several pairs at once. If moving between the listing, a product page, and the cart drops their selection or their filter, they leave.",
     goals: [
@@ -166,29 +204,44 @@ export const projects: Project[] = [
       "Keep the product grid fast even with large imagery.",
     ],
     solution:
-      "A Next.js App Router storefront. Category is a URL search parameter, product pages are dynamic routes, and cart and wishlist live in a small global store that persists across navigation.",
+      "A React single-page storefront on React Router. Each category has its own route, product pages are dynamic routes, and cart and wishlist live in React Context stores that persist to localStorage.",
     features: [
-      "Men / women / kids catalogue with URL-driven filtering",
+      "Men / women / kids catalog with route-driven filtering",
       "Dynamic product detail routes",
       "Persistent cart and wishlist with quick-add",
+      "Search, sort, and filter sidebar on the product listing",
       "Price, discount, rating, and review count on the card",
       "Responsive grid from 320px up",
     ],
     architecture:
-      "App Router pages for the catalogue and product detail; a client-side store for cart and wishlist; next/image with per-breakpoint sizes for the grid; product data in typed modules so the card and detail views share one shape.",
+      "Vite + React Router with a shared root layout; ShopContext and WishlistContext hold cart and wishlist state and sync it to localStorage; a useProducts hook applies search, category, and sort over one product data module, so the card and detail views share a single shape.",
     decisions: [
-      "Category lives in the URL (?category=men) instead of component state, so filtered views can be shared and survive a reload.",
+      "Each category is its own route (/mens, /womens, /kids) instead of component state, so a filtered view can be linked to and survives a reload.",
       "Cart and wishlist are global and persistent so a quick-add never forces a context switch away from the grid.",
       "Price, discount, rating, and review count sit on the card itself. Comparison happens in the grid, not by opening each product.",
-      "Identical card anatomy across the whole catalogue so the browser reuses layout instead of reflowing.",
+      "Identical card anatomy across the whole catalog so the browser reuses layout instead of reflowing.",
     ],
-    challenge:
-      "Product imagery dominates a footwear store, and loading full-resolution shots for a whole grid made first paint heavy.",
+    challenge: {
+      bottleneck:
+        "Product imagery dominates a footwear store. Loading full-resolution shots for a whole grid made first paint heavy, and the white studio backgrounds on the shoe photos clashed with the card surface.",
+      fix:
+        "Card images load lazily so only the visible rows are fetched, and a canvas flood-fill utility strips only the edge-connected white background from each shot. Its results are cached per image URL, with in-flight requests de-duplicated, so each image is processed once per session rather than on every render.",
+    },
+    // TODO(write): a real bug or wrong assumption you hit. Prompt from the code:
+    // did an earlier background-removal pass erase white soles/logos before you
+    // switched to the edge-connected flood fill? Did localStorage parsing ever break the cart?
+    whatBroke: null,
+    doDifferently:
+      "Categories are separate routes, so combining category with search and sort can't be captured in one shareable URL. I'd move all three into search params, migrate the codebase to TypeScript, and pre-process product images at build time instead of in the browser.",
     lessons:
       "In commerce the grid is the product. Most of the engineering effort belongs to the listing view, not the checkout.",
     result:
       "A deployed storefront where filtering, product detail, and cart state all work together and hold up on mobile.",
-    technologies: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Vercel"],
+    metrics: [
+      { label: "Routes", value: "10", note: "catalog, product, cart, wishlist, profile" },
+      ...unmeasuredPerf(),
+    ],
+    technologies: ["React", "JavaScript", "Vite", "React Router", "Tailwind CSS", "Framer Motion", "Vercel"],
     liveUrl: "https://chala-product-store.vercel.app/",
     sourceUrl: "https://github.com/CHAL7777/chala-product-store",
   },
@@ -197,12 +250,16 @@ export const projects: Project[] = [
     title: "Jalo Hotel & Resort",
     category: "Hospitality",
     year: "2026",
+    // Kept as full-stack: the repo has a Postgres + Prisma schema (rooms,
+    // reservations, invoices, payments, housekeeping…) and an availability API
+    // that queries live reservations.
     role: "Full-stack developer",
     status: "Live",
     featured: true,
+    repoVisibility: "private",
     image: "/docs/jalo.png",
     imageAlt:
-      "Jalo Hotel & Resort home page with a gold Book Now call to action, availability search, and a photo of the hotel at dusk.",
+      "Jalo Hotel & Resort home page with a gold Book Now call to action and room availability search bar.",
     accent: "#c9a25a",
     summary:
       "A hotel site for a property in Shashemene, built so a guest can check availability, compare rooms, and reserve directly instead of through an aggregator.",
@@ -218,26 +275,42 @@ export const projects: Project[] = [
     features: [
       "Date and occupancy availability search in the hero",
       "Three comparable room tiers with rate, capacity, bed configuration, inclusions",
-      "Categorised photo gallery and accordion FAQ",
+      "Categorized photo gallery and accordion FAQ",
       "Location and transfer guidance (Hawassa airport)",
       "Amharic / English language toggle",
       "Staff portal route",
     ],
     architecture:
-      "App Router with banded page sections, a client-side search form that validates dates and occupancy, filterable gallery and FAQ components driven by category data, and a separate staff route.",
+      "App Router with banded page sections and a search form that validates dates and occupancy. An /api/availability route queries PostgreSQL through Prisma for rooms with enough capacity, excluding out-of-order rooms and any with overlapping pending, confirmed, or checked-in reservations. The schema also models guests, invoices, payments, housekeeping, maintenance, and an audit log behind the staff portal.",
     decisions: [
       "Booking intent is the first interaction on the page, not a buried CTA.",
       "Room cards share one anatomy so comparison needs no scrolling back.",
       "Gallery and FAQ are grouped by category so a content-heavy page stays scannable without a search box.",
       "Each concern gets its own banded section with a distinct layout, so length reads as depth rather than clutter.",
     ],
-    challenge:
-      "The property has a lot to say — rooms, dining, spa, conference, shuttle, location, policies — and a single scrolling page risked becoming an undifferentiated wall.",
+    challenge: {
+      bottleneck:
+        "Availability has to be true, not decorative. A room is only bookable if it has the capacity, isn't out of order or in maintenance, and has no active reservation overlapping the requested dates.",
+      fix:
+        "The availability endpoint validates check-in and check-out server-side, then asks Postgres (through Prisma) for rooms that meet capacity and status rules and have no pending, confirmed, or checked-in reservation in the date range. The UI only ever shows what the database says is free.",
+    },
+    // TODO(write): a real bug you hit. Prompt from the code: the keyword-based
+    // roomTypeMatches() in /api/availability looks like a fix for searches that
+    // returned nothing — was it? Also: /api/health on the live site currently
+    // reports "database": "error" — worth fixing (and maybe writing up).
+    whatBroke: null,
+    doDifferently:
+      "Room types are matched by keywords in the availability route, which is fragile. I'd model room type as its own table or enum with a foreign key so search filters on IDs instead of strings, and add a deploy-time health check so a missing database connection fails the deploy instead of the live site.",
     lessons:
       "For a hospitality site, trust is built by answering questions before they are asked. The FAQ and location sections do as much conversion work as the hero.",
     result:
       "A deployed site where a guest can search dates, compare rooms, and reach a booking without leaving the page flow.",
-    technologies: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Vercel"],
+    metrics: [
+      { label: "Data models", value: "10", note: "Prisma schema" },
+      { label: "Room tiers", value: "3" },
+      ...unmeasuredPerf(),
+    ],
+    technologies: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Prisma", "PostgreSQL", "Vercel"],
     liveUrl: "https://jalo-hotel.vercel.app/",
   },
   {
@@ -248,6 +321,9 @@ export const projects: Project[] = [
     role: "Full-stack developer",
     status: "Live",
     featured: true,
+    // TODO(verify): github.com/CHAL7777/ethiopath returns 404. If the repo is
+    // public under another name, set sourceUrl and drop this line.
+    repoVisibility: "private",
     image: "/docs/pathfinder.png",
     imageAlt:
       "EthioPath application showing a career-path assessment with progress nodes and category badges.",
@@ -277,12 +353,27 @@ export const projects: Project[] = [
       "The roadmap is a data structure (nodes and edges), not a hard-coded page, so paths can change without touching layout.",
       "AI output is presented as a recommendation next to the deterministic assessment result, not as the only answer.",
     ],
-    challenge:
-      "Making guidance feel interactive and structured while keeping the assessment fast and the AI calls off the client.",
+    challenge: {
+      bottleneck:
+        "Making guidance feel interactive and structured while keeping a long assessment fast, surviving refreshes, and keeping the LLM API key off the client.",
+      fix:
+        "Answers are persisted after every step and restored on load, so a refresh never costs progress. AI recommendations go through a server-side handler that holds the key, and they render next to the deterministic assessment result rather than replacing it, so the page stays useful if the model call is slow or fails.",
+    },
+    // TODO(write): a real bug you hit — e.g. state restore after a schema change,
+    // malformed model output, latency on the recommendation call.
+    whatBroke: null,
+    doDifferently:
+      "Assessment progress lives in the browser, so it doesn't follow a student to another device. I'd persist it server-side per account and validate model output against a typed schema before rendering it.",
     lessons:
       "Interactive guidance needs a feedback loop at every step. A single result page at the end is not enough to keep people going.",
     result:
       "A live platform where a student completes an assessment, sees a roadmap, and receives targeted next steps.",
+    metrics: [
+      // TODO(metrics): number of assessment questions / career paths in the roadmap tree.
+      { label: "Assessment steps", value: null },
+      { label: "Career paths", value: null },
+      ...unmeasuredPerf(),
+    ],
     technologies: ["Next.js", "React", "TypeScript", "Tailwind CSS", "LLM API"],
     liveUrl: "https://ethiopath.vercel.app",
   },
@@ -320,11 +411,20 @@ export const projects: Project[] = [
       "Cart actions sit next to the food item rather than in a distant drawer.",
       "Every interaction state is explicit: empty cart, updating quantity, checkout review.",
     ],
-    challenge:
-      "Making the product feel visual without letting imagery slow down the ordering task.",
+    challenge: {
+      bottleneck:
+        "Making the product feel visual without letting imagery slow down the ordering task or make cart changes hard to follow on a phone.",
+      fix:
+        "Browsing state and checkout state were split so quantity updates never re-render the menu, cart actions sit on the item card itself, and every cart state (empty, updating, reviewing) has an explicit UI.",
+    },
+    // TODO(write): a real bug you hit — e.g. totals drifting after quantity edits, mobile layout overflow.
+    whatBroke: null,
+    doDifferently:
+      "The interface was built ahead of a backend. I'd define the order and inventory API contract first and build against a mock of it, so wiring in the real service later is a swap rather than a refactor.",
     lessons:
       "Commerce polish is mostly invisible. Users feel quality when totals, quantities, and mobile spacing behave exactly as expected.",
     result: "A deployed ordering flow that works from 320px up.",
+    metrics: [{ label: "Min. width", value: "320px" }, ...unmeasuredPerf()],
     technologies: ["Next.js", "React", "Tailwind CSS", "Vercel"],
     liveUrl: "https://food-delivery-rho-rouge.vercel.app/",
     sourceUrl: "https://github.com/CHAL7777/food-delivery",
@@ -360,14 +460,24 @@ export const projects: Project[] = [
       "Typed KPI, table, and chart components; a grid layout that collapses predictably; charting isolated behind a small wrapper so the library can be swapped.",
     decisions: [
       "Consistent card anatomy so the eye compares metrics without relearning each block.",
-      "Typography and spacing were settled before any colour accents were added.",
+      "Typography and spacing were settled before any color accents were added.",
       "Tables collapse into summaries on narrow viewports instead of scrolling horizontally.",
     ],
-    challenge: "Balancing density with breathing room.",
+    challenge: {
+      bottleneck:
+        "Balancing density with breathing room: sales, inventory, and revenue all compete for a 13-inch laptop screen.",
+      fix:
+        "Every metric uses the same card anatomy so comparison needs no relearning, the grid collapses in a fixed order, and wide tables turn into summaries on narrow viewports instead of scrolling sideways.",
+    },
+    // TODO(write): a real bug you hit — e.g. chart resizing, table overflow at a breakpoint.
+    whatBroke: null,
+    doDifferently:
+      "It runs on static demo data. I'd connect it to a real API with loading and stale-data states, and add date-range filtering, which is what managers actually reach for first.",
     lessons:
       "A dashboard succeeds when it helps people answer a small set of repeated questions quickly.",
     result:
       "A deployed prototype that shows how I structure information-dense UI.",
+    metrics: [...unmeasuredPerf()],
     technologies: ["React", "TypeScript", "Tailwind CSS", "Charts", "Netlify"],
     liveUrl: "https://eccommercebychal.netlify.app",
     sourceUrl: "https://github.com/CHAL7777/eccomerce-dashboard",
@@ -377,11 +487,13 @@ export const projects: Project[] = [
     title: "Ethiopian E-book Library",
     category: "Content",
     year: "2025",
+    // TODO(verify): marked full-stack, but nothing in this case study describes a
+    // server/database layer. Change to "Frontend developer" unless it has one.
     role: "Full-stack developer",
     status: "Live",
     image: "/docs/ebook.png",
     imageAlt:
-      "Digital library with a book catalogue, search bar, and category navigation.",
+      "Digital library with a book catalog, search bar, and category navigation.",
     accent: "#fbbf24",
     summary:
       "A digital library focused on discovery: categories, search-friendly structure, and a light reading flow.",
@@ -392,10 +504,10 @@ export const projects: Project[] = [
       "Support English and Amharic.",
     ],
     solution:
-      "A Next.js content site organised around book metadata, category pages, locale-prefixed routes, and mobile reading behaviour.",
+      "A Next.js content site organized around book metadata, category pages, locale-prefixed routes, and mobile reading behavior.",
     features: [
       "Book browsing and categories",
-      "Localised routes (/en, /am)",
+      "Localized routes (/en, /am)",
       "Download flow",
       "Mobile reading focus",
     ],
@@ -406,11 +518,20 @@ export const projects: Project[] = [
       "Cards are consistent so books can be compared quickly.",
       "Locale is part of the URL so links are shareable in either language.",
     ],
-    challenge:
-      "Showing enough book context to support a choice while keeping pages light.",
+    challenge: {
+      bottleneck:
+        "Showing enough book context to support a choice (cover, metadata, category) while keeping pages light and stable on slow mobile connections.",
+      fix:
+        "Book metadata lives in typed modules that drive both cards and detail pages, cover images have fixed dimensions so nothing shifts while they load, and locale is part of the URL so either language can be linked directly.",
+    },
+    // TODO(write): a real bug you hit — e.g. Amharic text rendering, locale redirects.
+    whatBroke: null,
+    doDifferently:
+      "Book metadata is hard-coded in modules. I'd move it into a CMS or database with an admin flow, so adding a book doesn't need a code change and a redeploy.",
     lessons:
       "Good content UX is quiet. Readers should never have to hunt for the next useful action.",
     result: "A live bilingual library site.",
+    metrics: [{ label: "Languages", value: "2", note: "English, Amharic" }, ...unmeasuredPerf()],
     technologies: [
       "Next.js",
       "TypeScript",
@@ -443,7 +564,7 @@ export const projects: Project[] = [
       "A Next.js app shell with task, resource, and progress surfaces built as independent modules so a backend can be added without a rewrite.",
     features: [
       "Task planning",
-      "Resource organisation",
+      "Resource organization",
       "Progress view",
       "Responsive app shell",
     ],
@@ -454,11 +575,20 @@ export const projects: Project[] = [
       "Progress is a workflow signal, not a decorative chart.",
       "Motion is limited to view transitions.",
     ],
-    challenge:
-      "Enough structure to help, not so much that students abandon it.",
+    challenge: {
+      bottleneck:
+        "Enough structure to help, not so much that students abandon it — every extra field is a reason to stop opening the app.",
+      fix:
+        "Tasks, resources, and progress were built as independent modules in one calm, repeatable shell, with motion limited to view transitions, so the daily path is open, see the next action, done.",
+    },
+    // TODO(write): a real bug you hit — e.g. transition jank, state lost between views.
+    whatBroke: null,
+    doDifferently:
+      "Only the interface layer exists. I'd add persistence and accounts next, and test the flow with a handful of real students before adding any more features.",
     lessons:
       "Productivity tools should protect momentum. Every extra field has to earn its place.",
     result: "A deployed MVP of the interface layer.",
+    metrics: [...unmeasuredPerf()],
     technologies: [
       "Next.js",
       "TypeScript",
@@ -482,52 +612,77 @@ export function getProject(slug: string) {
    Engineering — what I do beyond the UI, with evidence
    ───────────────────────────────────────────────────────── */
 
+/**
+ * A "Seen in" reference. `href` starting with "/" is an internal route;
+ * anything else is external and opens in a new tab. No `href` = plain text.
+ */
+export type EvidenceRef = { label: string; href?: string };
+
+const githubRepo = (name: string, label = name): EvidenceRef => ({
+  label,
+  href: `https://github.com/${profile.githubUsername}/${name}`,
+});
+const caseStudy = (slug: string, label: string): EvidenceRef => ({ label, href: `/work/${slug}` });
+
 export type EngineeringArea = {
   title: string;
   text: string;
-  evidence: string;
+  evidence: EvidenceRef[];
 };
 
 export const engineeringAreas: EngineeringArea[] = [
   {
     title: "Frontend architecture",
     text: "Typed components with one shared data shape per entity, URL-driven state where it should be shareable, and explicit loading, empty, and error states.",
-    evidence: "SoleFlow · Jalo Hotel · this site",
+    evidence: [
+      caseStudy("soleflow-store", "SoleFlow"),
+      caseStudy("jalo-hotel", "Jalo Hotel"),
+      githubRepo("portifolio-next", "this site"),
+    ],
   },
   {
     title: "REST APIs",
     text: "Endpoints with validated input, honest error shapes, and CORS and environment configuration handled deliberately. FastAPI and Node.",
-    evidence: "Portfolio contact API · fastAPI-class · hucms",
+    evidence: [
+      githubRepo("portifolio-next", "Portfolio contact API"),
+      githubRepo("fastAPI-class"),
+      githubRepo("hucms"),
+    ],
   },
   {
     title: "Databases",
     text: "Relational schemas in PostgreSQL and MySQL. Constraints over conventions; queries I can read back and explain.",
-    evidence: "Student-Management-System · hucms",
+    evidence: [githubRepo("Student-Management-System"), githubRepo("hucms")],
   },
   {
     title: "Authentication",
     text: "Session and token flows, protected routes, and permission checks that fail safely.",
-    evidence: "Jalo staff portal · Secure-Student-Data-Web-Application",
+    evidence: [caseStudy("jalo-hotel", "Jalo staff portal"), githubRepo("Secure-Student-Data-Web-Application")],
   },
   {
     title: "API integration",
     text: "Third-party and LLM APIs called from the server so secrets stay off the client, with output validated before it reaches the UI.",
-    evidence: "EthioPath AI · Telegram bots",
+    evidence: [
+      caseStudy("ethiopath-ai", "EthioPath AI"),
+      // TODO(verify): github.com/CHAL7777/bot is private (404). Make it public
+      // and use githubRepo("bot", "Telegram bots"), or point at a public bot repo.
+      { label: "Telegram bots" },
+    ],
   },
   {
     title: "Deployment",
     text: "Vercel and Netlify deployments, environment-variable boundaries, and build checks before merge.",
-    evidence: "Every live project above",
+    evidence: [{ label: "Every live project above", href: "/#work" }],
   },
   {
     title: "Performance",
     text: "Image sizing per breakpoint, deferred off-screen media, no layout shift, reduced-motion support.",
-    evidence: "SoleFlow product grid · this site",
+    evidence: [caseStudy("soleflow-store", "SoleFlow product grid"), githubRepo("portifolio-next", "this site")],
   },
   {
     title: "Responsive design",
     text: "Layouts tested from 320px up. No accidental horizontal scroll; touch targets sized for thumbs.",
-    evidence: "All shipped projects",
+    evidence: [{ label: "All shipped projects", href: "/#work" }],
   },
 ];
 
@@ -571,7 +726,7 @@ export const requestPath = [
 ];
 
 /* ─────────────────────────────────────────────────────────
-   About — timeline from the résumé, nothing added
+   About — timeline from the resume, nothing added
    ───────────────────────────────────────────────────────── */
 
 export type TimelineEntry = {
@@ -592,11 +747,12 @@ export const timeline: TimelineEntry[] = [
     period: "2024 — now",
     title: "Freelance frontend developer",
     organization: "Client sites, dashboards, MVPs",
-    text: "Turning rough briefs into scoped landing pages and dashboards, then refining responsive behaviour, keyboard access, and mobile spacing.",
+    text: "Turning rough briefs into scoped landing pages and dashboards, then refining responsive behavior, keyboard access, and mobile spacing.",
   },
   {
     period: "2025",
     title: "Frontend developer intern",
+    // TODO(context): add location / company context, e.g. "Tech Solutions · Remote" or "Tech Solutions · Addis Ababa".
     organization: "Tech Solutions",
     text: "Responsive React components and UI fixes from design feedback; code reviews; documented component usage.",
   },
@@ -637,70 +793,8 @@ export const certificates = [
   },
   {
     title: "Web Programming",
-    issuer: "Hucisa",
+    issuer: "HUCISA",
     year: "2024",
     image: "/docs/web-h.jpg",
-  },
-];
-
-/* ─────────────────────────────────────────────────────────
-   GitHub — verified public repositories, used as the
-   fallback when the GitHub API is unavailable.
-   ───────────────────────────────────────────────────────── */
-
-export type Repo = {
-  name: string;
-  description: string | null;
-  language: string | null;
-  url: string;
-  stars: number;
-  updatedAt?: string;
-};
-
-export const pinnedRepos: Repo[] = [
-  {
-    name: "chala-product-store",
-    description:
-      "SoleFlow footwear storefront — URL-driven catalogue filtering, product routes, persistent cart and wishlist.",
-    language: "JavaScript",
-    url: "https://github.com/CHAL7777/chala-product-store",
-    stars: 1,
-  },
-  {
-    name: "food-delivery",
-    description:
-      "Responsive ordering UI with menu, cart, and checkout modules.",
-    language: "TypeScript",
-    url: "https://github.com/CHAL7777/food-delivery",
-    stars: 0,
-  },
-  {
-    name: "eccomerce-dashboard",
-    description:
-      "Information-dense operations dashboard: KPIs, inventory, revenue charts.",
-    language: "TypeScript",
-    url: "https://github.com/CHAL7777/eccomerce-dashboard",
-    stars: 0,
-  },
-  {
-    name: "hucms",
-    description: "Haramaya University Cafeteria Management System (HUCMS).",
-    language: "PHP",
-    url: "https://github.com/CHAL7777/hucms",
-    stars: 1,
-  },
-  {
-    name: "Student-Management-System",
-    description: "Student records management with a relational schema.",
-    language: "TypeScript",
-    url: "https://github.com/CHAL7777/Student-Management-System",
-    stars: 1,
-  },
-  {
-    name: "fastAPI-class",
-    description: "FastAPI endpoints, validation, and async patterns.",
-    language: "Python",
-    url: "https://github.com/CHAL7777/fastAPI-class",
-    stars: 0,
   },
 ];

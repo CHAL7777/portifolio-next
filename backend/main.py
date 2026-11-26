@@ -20,7 +20,8 @@ class ContactSubmission(BaseModel):
     projectType: Optional[str] = ""
     budget: Optional[str] = ""
     message: str
-    company: Optional[str] = ""
+    company: Optional[str] = ""  # real, optional field
+    website: Optional[str] = ""  # honeypot: only bots fill it in
     source: Optional[str] = "portfolio"
 
 
@@ -52,7 +53,7 @@ def health() -> dict[str, str]:
 
 @app.post("/api/contact")
 def submit_contact(payload: ContactSubmission) -> dict[str, bool]:
-    if payload.company:
+    if payload.website:
         return {"ok": True}
 
     name = payload.name.strip()
@@ -71,6 +72,7 @@ def submit_contact(payload: ContactSubmission) -> dict[str, bool]:
     submission = {
         "name": name,
         "email": email,
+        "company": (payload.company or "").strip()[:120],
         "project_type": payload.projectType,
         "timeline": payload.budget,
         "message": message,

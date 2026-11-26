@@ -1,4 +1,4 @@
-import { getProject, profile, projects, siteUrl } from "@/app/data/portfolio";
+import { getProject, profile, projects, siteUrl, type ProjectMetric } from "@/app/data/portfolio";
 import BackgroundMain from "@/components/background-main";
 import Navbar from "@/components/navbar";
 import ProjectLinks from "@/components/project-links";
@@ -64,6 +64,40 @@ function List({ items }: { items: string[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+const isDev = process.env.NODE_ENV !== "production";
+
+/** Dev-only marker for content that still needs writing. Never ships to production. */
+function TodoNote({ children }: { children: React.ReactNode }) {
+  if (!isDev) return null;
+  return <p className="meta-mono border border-dashed border-[var(--line-strong)] px-3 py-2 text-[var(--muted)]">TODO · {children}</p>;
+}
+
+function SubBlock({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="mt-8 first:mt-0">
+      <h3 className="section-kicker">{title}</h3>
+      <div className="mt-3">{children}</div>
+    </div>
+  );
+}
+
+/** Outcome strip. Unmeasured values (null) show as TODO in dev and are dropped in production. */
+function Metrics({ metrics }: { metrics: ProjectMetric[] }) {
+  const visible = metrics.filter((m) => m.value !== null || isDev);
+  if (visible.length === 0) return null;
+  return (
+    <dl className="mt-6 grid grid-cols-2 gap-px border border-[var(--line)] bg-[var(--line)] sm:grid-cols-4">
+      {visible.map((m) => (
+        <div key={m.label} className="bg-[var(--background)] p-4">
+          <dt className="meta-mono">{m.label}</dt>
+          <dd className={`display-title mt-2 text-2xl ${m.value === null ? "text-[var(--muted)]" : ""}`}>{m.value ?? "TODO"}</dd>
+          {m.note && <dd className="mt-1 text-xs text-[var(--muted)]">{m.note}</dd>}
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -183,13 +217,35 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
             </ul>
           </Block>
           <Block index="07" id="challenge" title="Hardest part">
-            <p className="body-copy text-base">{project.challenge}</p>
+            <SubBlock title="The bottleneck">
+              <p className="body-copy text-base">{project.challenge.bottleneck}</p>
+            </SubBlock>
+            <SubBlock title="The fix">
+              <p className="body-copy text-base">{project.challenge.fix}</p>
+            </SubBlock>
           </Block>
-          <Block index="08" id="lessons" title="What I learned">
-            <p className="body-copy text-base">{project.lessons}</p>
+          <Block index="08" id="retrospective" title="What broke & what I'd do differently">
+            {project.whatBroke ? (
+              <SubBlock title="What broke">
+                <p className="body-copy text-base">{project.whatBroke}</p>
+              </SubBlock>
+            ) : (
+              isDev && (
+                <SubBlock title="What broke">
+                  <TodoNote>write project.whatBroke in app/data/portfolio.ts</TodoNote>
+                </SubBlock>
+              )
+            )}
+            <SubBlock title="What I'd do differently">
+              <p className="body-copy text-base">{project.doDifferently}</p>
+            </SubBlock>
+            <SubBlock title="What I learned">
+              <p className="body-copy text-base">{project.lessons}</p>
+            </SubBlock>
           </Block>
           <Block index="09" id="result" title="Result">
             <p className="body-copy text-base">{project.result}</p>
+            <Metrics metrics={project.metrics} />
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="button-base button-primary">
                 Open live site <ArrowUpRight size={15} aria-hidden="true" />

@@ -15,7 +15,7 @@ export default function About() {
           title="A student who ships, based in Addis Ababa."
           action={
             <a href={profile.resumeUrl} target="_blank" rel="noopener noreferrer" className="button-base button-secondary">
-              Download résumé
+              Download resume
               <ArrowUpRight size={15} aria-hidden="true" />
             </a>
           }

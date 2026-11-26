@@ -1,7 +1,28 @@
-import { engineeringAreas } from "@/app/data/portfolio";
+import { engineeringAreas, type EvidenceRef } from "@/app/data/portfolio";
 import Reveal from "@/components/reveal";
 import SectionHeading from "@/components/section-heading";
 import SystemDiagram from "@/components/system-diagram";
+import Link from "next/link";
+import { Fragment } from "react";
+
+const linkClass =
+  "text-[var(--ink-soft)] underline decoration-[var(--line-strong)] underline-offset-[3px] transition-colors hover:text-[var(--accent)] hover:decoration-[var(--accent)]";
+
+function Evidence({ item }: { item: EvidenceRef }) {
+  if (!item.href) return <>{item.label}</>;
+  if (item.href.startsWith("/")) {
+    return (
+      <Link href={item.href} className={linkClass}>
+        {item.label}
+      </Link>
+    );
+  }
+  return (
+    <a href={item.href} target="_blank" rel="noopener noreferrer" className={linkClass} aria-label={`${item.label} on GitHub (opens in new tab)`}>
+      {item.label}
+    </a>
+  );
+}
 
 export default function Engineering() {
   return (
@@ -32,7 +53,12 @@ export default function Engineering() {
                 <p className="body-copy mt-2 flex-1 text-sm">{area.text}</p>
                 <p className="mt-4 border-t border-[var(--line)] pt-3 text-xs text-[var(--muted)]">
                   <span className="meta-mono">Seen in </span>
-                  {area.evidence}
+                  {area.evidence.map((item, j) => (
+                    <Fragment key={item.label}>
+                      {j > 0 && " · "}
+                      <Evidence item={item} />
+                    </Fragment>
+                  ))}
                 </p>
               </Reveal>
             ))}

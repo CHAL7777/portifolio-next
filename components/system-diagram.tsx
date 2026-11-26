@@ -23,7 +23,7 @@ const WIRES: Array<[string, string]> = [
 ];
 
 /**
- * A request travelling through a real system. ~3kb of inline SVG.
+ * A request traveling through a real system. ~3kb of inline SVG.
  * Hover / focus / tap a node to read what the layer owns.
  */
 export default function SystemDiagram() {
@@ -38,7 +38,7 @@ export default function SystemDiagram() {
         viewBox="6 12 80 80"
         className="w-full overflow-visible"
         role="img"
-        aria-label="Diagram of a request travelling from client through edge and auth to the API, then to Postgres and a cache."
+        aria-label="Diagram of a request traveling from client through edge and auth to the API, then to Postgres and a cache."
       >
         <defs>
           <marker id={`${gid}-arrow`} viewBox="0 0 8 8" refX="6" refY="4" markerWidth="4" markerHeight="4" orient="auto">

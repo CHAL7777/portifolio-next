@@ -425,7 +425,7 @@
      MOTION — restrained, purposeful
      ═══════════════════════════════════════════════════════ */
 
-  /* Signal pulse travelling a diagram path */
+  /* Signal pulse traveling a diagram path */
   .trace-flow {
     stroke-dasharray: 4 10;
     animation: trace-flow 2.4s linear infinite;
