@@ -64,6 +64,7 @@ export default function Navbar() {
   }, [open]);
 
   return (
+    <>
     <header
       className={`sticky top-0 z-50 transition-[background-color,border-color] duration-300 ${
         scrolled || open
@@ -131,7 +132,11 @@ export default function Navbar() {
           </button>
         </div>
       </nav>
+    </header>
 
+      {/* The drawer lives outside <header>: the header's backdrop-filter would
+          otherwise become the containing block for this fixed element and
+          collapse it to the header's 64px height (i.e. invisible). */}
       <AnimatePresence>
         {open && (
           <motion.div
@@ -172,12 +177,12 @@ export default function Navbar() {
                 Email
               </a>
               <a href={profile.resumeUrl} target="_blank" rel="noopener noreferrer" className="rule-link">
-                Résumé <ArrowUpRight size={12} aria-hidden="true" />
+                Resume <ArrowUpRight size={12} aria-hidden="true" />
               </a>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-    </header>
+    </>
   );
 }
