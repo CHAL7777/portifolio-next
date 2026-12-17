@@ -1,81 +1,6 @@
 {
   "projects": [
     {
-      "slug": "soleflow-store",
-      "title": "SoleFlow Footwear Store",
-      "category": "Commerce",
-      "year": "2026",
-      "role": "Frontend developer",
-      "status": "Live",
-      "featured": true,
-      "image": "/docs/nike.png",
-      "imageAlt": "SoleFlow storefront home page showing a featured sneaker, price, quick-add button, and category filters.",
-      "accent": "#2dd4bf",
-      "summary": "A sneaker storefront built around fast catalog scanning, product detail pages, and a cart and wishlist that survive navigation.",
-      "problem": "Footwear shoppers compare several pairs at once. If moving between the listing, a product page, and the cart drops their selection or their filter, they leave.",
-      "goals": [
-        "Let a shopper move between category, product, wishlist, and cart without losing their place.",
-        "Make filtered views shareable and refresh-safe.",
-        "Keep the product grid fast even with large imagery."
-      ],
-      "solution": "A React single-page storefront on React Router. Each category has its own route, product pages are dynamic routes, and cart and wishlist live in React Context stores that persist to localStorage.",
-      "features": [
-        "Men / women / kids catalog with route-driven filtering",
-        "Dynamic product detail routes",
-        "Persistent cart and wishlist with quick-add",
-        "Search, sort, and filter sidebar on the product listing",
-        "Price, discount, rating, and review count on the card",
-        "Responsive grid from 320px up"
-      ],
-      "architecture": "Vite + React Router with a shared root layout; ShopContext and WishlistContext hold cart and wishlist state and sync it to localStorage; a useProducts hook applies search, category, and sort over one product data module, so the card and detail views share a single shape.",
-      "decisions": [
-        "Each category is its own route (/mens, /womens, /kids) instead of component state, so a filtered view can be linked to and survives a reload.",
-        "Cart and wishlist are global and persistent so a quick-add never forces a context switch away from the grid.",
-        "Price, discount, rating, and review count sit on the card itself. Comparison happens in the grid, not by opening each product.",
-        "Identical card anatomy across the whole catalog so the browser reuses layout instead of reflowing."
-      ],
-      "challenge": {
-        "bottleneck": "Product imagery dominates a footwear store. Loading full-resolution shots for a whole grid made first paint heavy, and the white studio backgrounds on the shoe photos clashed with the card surface.",
-        "fix": "Card images load lazily so only the visible rows are fetched, and a canvas flood-fill utility strips only the edge-connected white background from each shot. Its results are cached per image URL, with in-flight requests de-duplicated, so each image is processed once per session rather than on every render."
-      },
-      "whatBroke": null,
-      "doDifferently": "Categories are separate routes, so combining category with search and sort can't be captured in one shareable URL. I'd move all three into search params, migrate the codebase to TypeScript, and pre-process product images at build time instead of in the browser.",
-      "lessons": "In commerce the grid is the product. Most of the engineering effort belongs to the listing view, not the checkout.",
-      "result": "A deployed storefront where filtering, product detail, and cart state all work together and hold up on mobile.",
-      "metrics": [
-        {
-          "label": "Routes",
-          "value": "10",
-          "note": "catalog, product, cart, wishlist, profile"
-        },
-        {
-          "label": "Lighthouse perf",
-          "value": null,
-          "note": "mobile"
-        },
-        {
-          "label": "LCP",
-          "value": null,
-          "note": "mobile, p75"
-        }
-      ],
-      "technologies": [
-        "React",
-        "JavaScript",
-        "Vite",
-        "React Router",
-        "Tailwind CSS",
-        "Framer Motion",
-        "Vercel"
-      ],
-      "liveUrl": "https://chala-product-store.vercel.app/",
-      "sourceUrl": "https://github.com/CHAL7777/chala-product-store",
-      "adminNotes": [
-        "Role is frontend only: the repo is a Vite + React SPA with static product data and localStorage persistence — no server or database layer.",
-        "What broke — prompts from the code: did an earlier background-removal pass erase white soles/logos before you switched to the edge-connected flood fill? Did localStorage parsing ever break the cart?"
-      ]
-    },
-    {
       "slug": "jalo-hotel",
       "title": "Jalo Hotel & Resort",
       "category": "Hospitality",
@@ -153,6 +78,81 @@
         "Kept as full-stack: the repo has a Postgres + Prisma schema (rooms, reservations, invoices, payments, housekeeping…) and an availability API that queries live reservations.",
         "What broke — prompt from the code: the keyword-based roomTypeMatches() in /api/availability looks like a fix for searches that returned nothing — was it?",
         "/api/health on the live site currently reports \"database\": \"error\" — worth fixing (and maybe writing up)."
+      ]
+    },
+    {
+      "slug": "soleflow-store",
+      "title": "SoleFlow Footwear Store",
+      "category": "Commerce",
+      "year": "2026",
+      "role": "Frontend developer",
+      "status": "Live",
+      "featured": true,
+      "image": "/docs/nike.png",
+      "imageAlt": "SoleFlow storefront home page showing a featured sneaker, price, quick-add button, and category filters.",
+      "accent": "#2dd4bf",
+      "summary": "A sneaker storefront built around fast catalog scanning, product detail pages, and a cart and wishlist that survive navigation.",
+      "problem": "Footwear shoppers compare several pairs at once. If moving between the listing, a product page, and the cart drops their selection or their filter, they leave.",
+      "goals": [
+        "Let a shopper move between category, product, wishlist, and cart without losing their place.",
+        "Make filtered views shareable and refresh-safe.",
+        "Keep the product grid fast even with large imagery."
+      ],
+      "solution": "A React single-page storefront on React Router. Each category has its own route, product pages are dynamic routes, and cart and wishlist live in React Context stores that persist to localStorage.",
+      "features": [
+        "Men / women / kids catalog with route-driven filtering",
+        "Dynamic product detail routes",
+        "Persistent cart and wishlist with quick-add",
+        "Search, sort, and filter sidebar on the product listing",
+        "Price, discount, rating, and review count on the card",
+        "Responsive grid from 320px up"
+      ],
+      "architecture": "Vite + React Router with a shared root layout; ShopContext and WishlistContext hold cart and wishlist state and sync it to localStorage; a useProducts hook applies search, category, and sort over one product data module, so the card and detail views share a single shape.",
+      "decisions": [
+        "Each category is its own route (/mens, /womens, /kids) instead of component state, so a filtered view can be linked to and survives a reload.",
+        "Cart and wishlist are global and persistent so a quick-add never forces a context switch away from the grid.",
+        "Price, discount, rating, and review count sit on the card itself. Comparison happens in the grid, not by opening each product.",
+        "Identical card anatomy across the whole catalog so the browser reuses layout instead of reflowing."
+      ],
+      "challenge": {
+        "bottleneck": "Product imagery dominates a footwear store. Loading full-resolution shots for a whole grid made first paint heavy, and the white studio backgrounds on the shoe photos clashed with the card surface.",
+        "fix": "Card images load lazily so only the visible rows are fetched, and a canvas flood-fill utility strips only the edge-connected white background from each shot. Its results are cached per image URL, with in-flight requests de-duplicated, so each image is processed once per session rather than on every render."
+      },
+      "whatBroke": null,
+      "doDifferently": "Categories are separate routes, so combining category with search and sort can't be captured in one shareable URL. I'd move all three into search params, migrate the codebase to TypeScript, and pre-process product images at build time instead of in the browser.",
+      "lessons": "In commerce the grid is the product. Most of the engineering effort belongs to the listing view, not the checkout.",
+      "result": "A deployed storefront where filtering, product detail, and cart state all work together and hold up on mobile.",
+      "metrics": [
+        {
+          "label": "Routes",
+          "value": "10",
+          "note": "catalog, product, cart, wishlist, profile"
+        },
+        {
+          "label": "Lighthouse perf",
+          "value": null,
+          "note": "mobile"
+        },
+        {
+          "label": "LCP",
+          "value": null,
+          "note": "mobile, p75"
+        }
+      ],
+      "technologies": [
+        "React",
+        "JavaScript",
+        "Vite",
+        "React Router",
+        "Tailwind CSS",
+        "Framer Motion",
+        "Vercel"
+      ],
+      "liveUrl": "https://chala-product-store.vercel.app/",
+      "sourceUrl": "https://github.com/CHAL7777/chala-product-store",
+      "adminNotes": [
+        "Role is frontend only: the repo is a Vite + React SPA with static product data and localStorage persistence — no server or database layer.",
+        "What broke — prompts from the code: did an earlier background-removal pass erase white soles/logos before you switched to the edge-connected flood fill? Did localStorage parsing ever break the cart?"
       ]
     },
     {
@@ -237,6 +237,7 @@
       "year": "2026",
       "role": "Frontend developer",
       "status": "Live",
+      "featured": true,
       "image": "/docs/food.png",
       "imageAlt": "Food delivery application showing a menu grid, item cards, and a cart panel.",
       "accent": "#34d399",
@@ -302,6 +303,7 @@
       "year": "2025",
       "role": "Frontend developer",
       "status": "Live",
+      "featured": true,
       "image": "/docs/ecco.png",
       "imageAlt": "Operations dashboard with revenue charts, inventory metrics, and a sales table.",
       "accent": "#a78bfa",
