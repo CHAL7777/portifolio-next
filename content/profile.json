@@ -2,7 +2,7 @@
   "name": "Chala Gobena",
   "shortName": "Chala",
   "role": "Software Engineer · Full-Stack Web Developer",
-  "tagline": "I build web applications end to end — typed React frontends, REST APIs, and the database schemas underneath them — and ship them to production.",
+  "tagline": "I build full-stack web applications — from the database schema and the API, to interfaces people can actually use. Currently a software engineering student shipping real projects for real users.",
   "email": "chalagobena43@gmail.com",
   "location": "Addis Ababa, Ethiopia",
   "timezone": "GMT+3",
@@ -14,5 +14,11 @@
     "github": "https://github.com/CHAL7777",
     "linkedin": "https://www.linkedin.com/in/chala-gobena-01a22b346",
     "telegram": "https://t.me/chaldev"
+  },
+  "announcement": {
+    "enabled": true,
+    "label": "New",
+    "text": "EthioPath AI Pathfinder — read the case study",
+    "href": "/work/ethiopath-ai"
   }
 }

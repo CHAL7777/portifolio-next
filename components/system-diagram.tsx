@@ -1,7 +1,6 @@
 "use client";
 
 import { requestPath } from "@/app/data/request-path";
-import { useReducedMotion } from "framer-motion";
 import { useId, useState } from "react";
 
 const POSITIONS: Record<string, { x: number; y: number }> = {
@@ -27,7 +26,6 @@ const WIRES: Array<[string, string]> = [
  * Hover / focus / tap a node to read what the layer owns.
  */
 export default function SystemDiagram() {
-  const reduceMotion = useReducedMotion();
   const [active, setActive] = useState<string | null>(null);
   const gid = useId().replace(/:/g, "");
   const activeNode = requestPath.find((n) => n.id === active) ?? null;
@@ -62,19 +60,18 @@ export default function SystemDiagram() {
                 markerEnd={`url(#${gid}-arrow)`}
                 style={{ transition: "stroke 300ms var(--ease-premium)" }}
               />
-              {!reduceMotion && (
-                <line
-                  x1={a.x}
-                  y1={a.y}
-                  x2={b.x}
-                  y2={b.y}
-                  stroke="var(--accent)"
-                  strokeWidth="0.5"
-                  strokeLinecap="round"
-                  className="trace-flow"
-                  opacity={lit ? 0.9 : 0.3}
-                />
-              )}
+              {/* Hidden by CSS under reduced motion (globals.css), so the markup never differs. */}
+              <line
+                x1={a.x}
+                y1={a.y}
+                x2={b.x}
+                y2={b.y}
+                stroke="var(--accent)"
+                strokeWidth="0.5"
+                strokeLinecap="round"
+                className="trace-flow"
+                opacity={lit ? 0.9 : 0.3}
+              />
             </g>
           );
         })}

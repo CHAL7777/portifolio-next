@@ -8,12 +8,13 @@ export const metadata: Metadata = { title: "Profile" };
 
 export default async function ProfilePage() {
   await requireAdmin();
-  const loaded = await tryLoadSection("profile");
+  const [loaded, projects] = await Promise.all([tryLoadSection("profile"), tryLoadSection("projects")]);
+  const projectOptions = projects.ok ? projects.data.projects.map((p) => ({ slug: p.slug, title: p.title })) : [];
   return (
     <>
-      <PageHeader kicker="Content" title="Profile" description="Your name, pitch, contact details, links, and resume." />
+      <PageHeader kicker="Content" title="Profile" description="The announcement ribbon, your name and pitch, contact details, links, and resume." />
       {loaded.ok ? (
-        <ProfileEditor initial={loaded.data} version={loaded.version} mode={loaded.mode} />
+        <ProfileEditor initial={loaded.data} version={loaded.version} mode={loaded.mode} projects={projectOptions} />
       ) : (
         <Notice tone="error" title="Couldn't load content/profile.json">
           {loaded.error}

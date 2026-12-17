@@ -61,6 +61,7 @@ Open `http://localhost:3000`.
 - **Uploads**: screenshots and certificate images go to `public/uploads/`; replacing the resume keeps the `/resume.pdf` address.
 - **Messages**: every contact-form submission lands in an inbox (read / unread / archive / delete).
 - **Content health**: unmeasured metrics, unwritten "What broke" sections, claims without links, and your admin notes.
+- **Announcement ribbon**: the thin bar above the navbar (Profile → Announcement ribbon). Point it at your latest project, change the text, or switch it off.
 
 ### How saving works
 

@@ -1,6 +1,7 @@
 import { profile, siteUrl } from "@/app/data/portfolio";
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Inter, JetBrains_Mono } from "next/font/google";
+import MotionProvider from "@/components/motion-provider";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -69,7 +70,6 @@ export const metadata: Metadata = {
     follow: true,
     googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
   },
-  icons: { icon: [{ url: "/favicon.ico" }, { url: "/favicon.png", type: "image/png" }] },
 };
 
 export const viewport: Viewport = {
@@ -110,7 +110,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="antialiased">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
-        {children}
+        <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
   );

@@ -1,3 +1,4 @@
+import AnnouncementBar from "@/components/announcement-bar";
 import BackgroundMain from "@/components/background-main";
 import Navbar from "@/components/navbar";
 import ScrollProgress from "@/components/scroll-progress";
@@ -16,6 +17,7 @@ export default function Home() {
     <>
       <BackgroundMain />
       <ScrollProgress />
+      <AnnouncementBar />
       <Navbar />
       <main id="main" className="text-[var(--foreground)]">
         <Hero />

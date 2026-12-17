@@ -55,12 +55,12 @@
         {
           "label": "Lighthouse perf",
           "value": null,
-          "note": "mobile"
+          "note": "mobile, lab"
         },
         {
           "label": "LCP",
           "value": null,
-          "note": "mobile, p75"
+          "note": "mobile, lab"
         }
       ],
       "technologies": [
@@ -77,7 +77,8 @@
       "adminNotes": [
         "Kept as full-stack: the repo has a Postgres + Prisma schema (rooms, reservations, invoices, payments, housekeeping…) and an availability API that queries live reservations.",
         "What broke — prompt from the code: the keyword-based roomTypeMatches() in /api/availability looks like a fix for searches that returned nothing — was it?",
-        "/api/health on the live site currently reports \"database\": \"error\" — worth fixing (and maybe writing up)."
+        "/api/health on the live site currently reports \"database\": \"error\" — worth fixing (and maybe writing up).",
+        "Lighthouse, mobile lab (17 Dec 2026, median of 3): performance 69, LCP 6.3 s, so the metrics stay hidden for now. The LCP element is the exterior hero photo: preload it and serve a smaller AVIF/WebP (~215 KiB to save)."
       ]
     },
     {
@@ -131,12 +132,12 @@
         {
           "label": "Lighthouse perf",
           "value": null,
-          "note": "mobile"
+          "note": "mobile, lab"
         },
         {
           "label": "LCP",
           "value": null,
-          "note": "mobile, p75"
+          "note": "mobile, lab"
         }
       ],
       "technologies": [
@@ -152,7 +153,8 @@
       "sourceUrl": "https://github.com/CHAL7777/chala-product-store",
       "adminNotes": [
         "Role is frontend only: the repo is a Vite + React SPA with static product data and localStorage persistence — no server or database layer.",
-        "What broke — prompts from the code: did an earlier background-removal pass erase white soles/logos before you switched to the edge-connected flood fill? Did localStorage parsing ever break the cart?"
+        "What broke — prompts from the code: did an earlier background-removal pass erase white soles/logos before you switched to the edge-connected flood fill? Did localStorage parsing ever break the cart?",
+        "Lighthouse, mobile lab (17 Dec 2026, median of 3): performance 51, LCP 4.2 s, so the metrics stay hidden for now. Biggest cost: 3.4 s of main-thread blocking on load (possibly the canvas background removal; moving it to build time or a Web Worker would help), plus ~650 ms of render-blocking CSS/JS."
       ]
     },
     {
@@ -207,12 +209,12 @@
         {
           "label": "Lighthouse perf",
           "value": null,
-          "note": "mobile"
+          "note": "mobile, lab"
         },
         {
           "label": "LCP",
           "value": null,
-          "note": "mobile, p75"
+          "note": "mobile, lab"
         }
       ],
       "technologies": [
@@ -227,7 +229,8 @@
       "adminNotes": [
         "Verify: github.com/CHAL7777/ethiopath returns 404. If the repo is public under another name, set the source URL and clear 'private repo'.",
         "Metrics to fill: number of assessment questions and number of career paths in the roadmap tree.",
-        "What broke — ideas: state restore after a schema change, malformed model output, latency on the recommendation call."
+        "What broke — ideas: state restore after a schema change, malformed model output, latency on the recommendation call.",
+        "Lighthouse, mobile lab (17 Dec 2026, median of 3): performance 79, LCP 3.5 s, so the metrics stay hidden for now. The LCP element is the campus hero image: resize/compress it (~87 KiB to save) and preload it."
       ]
     },
     {
@@ -275,13 +278,13 @@
         },
         {
           "label": "Lighthouse perf",
-          "value": null,
-          "note": "mobile"
+          "value": "96",
+          "note": "mobile, lab"
         },
         {
           "label": "LCP",
-          "value": null,
-          "note": "mobile, p75"
+          "value": "2.3 s",
+          "note": "mobile, lab"
         }
       ],
       "technologies": [
@@ -337,13 +340,13 @@
       "metrics": [
         {
           "label": "Lighthouse perf",
-          "value": null,
-          "note": "mobile"
+          "value": "90",
+          "note": "mobile, lab"
         },
         {
           "label": "LCP",
-          "value": null,
-          "note": "mobile, p75"
+          "value": "2.2 s",
+          "note": "mobile, lab"
         }
       ],
       "technologies": [
@@ -405,12 +408,12 @@
         {
           "label": "Lighthouse perf",
           "value": null,
-          "note": "mobile"
+          "note": "mobile, lab"
         },
         {
           "label": "LCP",
           "value": null,
-          "note": "mobile, p75"
+          "note": "mobile, lab"
         }
       ],
       "technologies": [
@@ -420,10 +423,11 @@
         "i18n routing",
         "Vercel"
       ],
-      "liveUrl": "https://ethio-book-site.vercel.app/",
+      "liveUrl": "https://ethio-book-site.vercel.app/en",
       "adminNotes": [
         "Verify: marked full-stack, but nothing in this case study describes a server/database layer. Change to \"Frontend developer\" unless it has one.",
-        "What broke — ideas: Amharic text rendering, locale redirects."
+        "What broke — ideas: Amharic text rendering, locale redirects.",
+        "Lighthouse, mobile lab (17 Dec 2026, median of 3): performance 61 (runs ranged 51–94), LCP 3.5 s, so the metrics stay hidden for now. 1.9 s of main-thread blocking, and / redirects to /en (~930 ms; the Live link now points at /en directly)."
       ]
     },
     {
@@ -467,12 +471,12 @@
         {
           "label": "Lighthouse perf",
           "value": null,
-          "note": "mobile"
+          "note": "mobile, lab"
         },
         {
           "label": "LCP",
           "value": null,
-          "note": "mobile, p75"
+          "note": "mobile, lab"
         }
       ],
       "technologies": [
@@ -485,7 +489,8 @@
       "liveUrl": "https://student-sass.vercel.app/",
       "sourceUrl": "https://github.com/CHAL7777/studen-saas",
       "adminNotes": [
-        "What broke — ideas: transition jank, state lost between views."
+        "What broke — ideas: transition jank, state lost between views.",
+        "Lighthouse, mobile lab (17 Dec 2026, median of 3): performance 88, LCP 3.2 s, so the metrics stay hidden for now. Lighthouse reports ~2.2 s of page redirects on load and ~309 KiB of unused JavaScript."
       ]
     }
   ]

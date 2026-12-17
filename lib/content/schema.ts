@@ -78,6 +78,15 @@ export const profileSchema = z.object({
     linkedin: httpUrl,
     telegram: httpUrl,
   }),
+  /** The ribbon above the navbar on public pages. */
+  announcement: z
+    .object({
+      enabled: z.boolean(),
+      label: text(16),
+      text: text(140),
+      href,
+    })
+    .optional(),
 });
 
 /* ─── Skills ─────────────────────────────────────────── */

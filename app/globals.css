@@ -61,7 +61,7 @@
 
   --background: #f2f0ea;
   --foreground: #35373d;
-  --muted: #6b6e76;
+  --muted: #63666e; /* 4.5:1+ on background and surface-alt */
   --surface: rgba(255, 255, 255, 0.6);
   --surface-solid: #ffffff;
   --surface-alt: #ebe8e1;
@@ -73,7 +73,7 @@
   --ink-soft: #3f424a;
   --ink-contrast: #ffffff;
 
-  --accent: #d43a0c;
+  --accent: #bf330a; /* 4.5:1+ for small text on light surfaces */
   --accent-2: #b87503;
   --accent-3: #2f5b8c;
   --accent-4: #e26a3d;
@@ -128,9 +128,11 @@
   }
 }
 
-/* ─── UTILITIES ───────────────────────────────────────── */
+/* ─── COMPONENT CLASSES ───────────────────────────────────
+   In the components layer so Tailwind utilities on the same element win:
+   `button-base hidden sm:inline-flex`, `meta-mono text-[var(--accent)]`… */
 
-@layer utilities {
+@layer components {
 
   /* Layout Shells */
   .site-shell {
@@ -425,6 +427,12 @@
      MOTION — restrained, purposeful
      ═══════════════════════════════════════════════════════ */
 
+  /* First-screen entrance (components/rise.tsx). CSS, so it runs from first
+     paint; a JS-driven fade held the hero back until hydration. */
+  .rise-in {
+    animation: rise-in 0.7s var(--ease-premium) both;
+  }
+
   /* Signal pulse traveling a diagram path */
   .trace-flow {
     stroke-dasharray: 4 10;
@@ -434,6 +442,11 @@
   /* ═══════════════════════════════════════════════════════
      KEYFRAMES
      ═══════════════════════════════════════════════════════ */
+
+  @keyframes rise-in {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: none; }
+  }
 
   @keyframes trace-flow {
     to { stroke-dashoffset: -28; }
@@ -449,7 +462,7 @@
     }
 
     .trace-flow {
-      animation: none;
+      display: none;
     }
 
     *,
@@ -458,6 +471,7 @@
       transition-duration: 0.01ms !important;
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
+      animation-delay: 0ms !important;
     }
   }
 

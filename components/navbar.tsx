@@ -5,7 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import AdminLink from "./admin-link";
 import ThemeToggle from "./theme-toggle";
 
@@ -15,6 +15,9 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState<string | null>(null);
+  // Where the drawer starts: just under the header, which sits lower while the ribbon is on screen.
+  const [drawerTop, setDrawerTop] = useState(64);
+  const headerRef = useRef<HTMLElement>(null);
   const pathname = usePathname();
   const reduceMotion = useReducedMotion();
   const menuId = useId();
@@ -67,6 +70,7 @@ export default function Navbar() {
   return (
     <>
     <header
+      ref={headerRef}
       className={`sticky top-0 z-50 transition-[background-color,border-color] duration-300 ${
         scrolled || open
           ? "border-b border-[var(--line)] bg-[var(--nav-bg)] backdrop-blur-md"
@@ -81,11 +85,12 @@ export default function Navbar() {
       </a>
 
       <nav className="site-shell flex h-16 items-center justify-between gap-4" aria-label="Primary">
-        <Link href="/" onClick={() => setOpen(false)} className="group inline-flex items-center gap-2.5 text-[var(--ink)]" aria-label="Chala Gobena — home">
+        <Link href="/" onClick={() => setOpen(false)} className="group inline-flex items-center gap-2.5 text-[var(--ink)]">
           <span className="meta-mono text-[var(--accent)]" aria-hidden="true">
             ~/
           </span>
           <span className="display-title text-[0.95rem] tracking-[-0.02em]">chaldev</span>
+          <span className="sr-only">— Chala Gobena, home</span>
           <span className="hidden h-1.5 w-1.5 rounded-full bg-[var(--accent)] sm:block" aria-hidden="true" />
         </Link>
 
@@ -127,7 +132,10 @@ export default function Navbar() {
           </div>
           <button
             type="button"
-            onClick={() => setOpen((v) => !v)}
+            onClick={() => {
+              setDrawerTop(Math.max(0, Math.round(headerRef.current?.getBoundingClientRect().bottom ?? 64)));
+              setOpen((v) => !v);
+            }}
             className="inline-flex h-10 w-10 items-center justify-center rounded-[3px] border border-[var(--line)] text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] lg:hidden"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
@@ -150,7 +158,8 @@ export default function Navbar() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto bg-[var(--background)] lg:hidden"
+            style={{ top: drawerTop }}
+            className="fixed inset-x-0 bottom-0 z-40 overflow-y-auto bg-[var(--background)] lg:hidden"
           >
             <ul className="site-shell flex flex-col pt-6">
               {navItems.map((item, i) => (

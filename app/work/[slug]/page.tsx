@@ -1,8 +1,10 @@
 import { getProject, profile, projects, siteUrl, type ProjectMetric } from "@/app/data/portfolio";
+import AnnouncementBar from "@/components/announcement-bar";
 import BackgroundMain from "@/components/background-main";
 import Navbar from "@/components/navbar";
 import ProjectLinks from "@/components/project-links";
 import Reveal from "@/components/reveal";
+import Rise from "@/components/rise";
 import ScrollToTop from "@/components/scroll-to-top";
 import Footer from "@/app/sections/footer";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
@@ -34,9 +36,9 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
       url: `${siteUrl}/work/${project.slug}`,
       title: `${title} — ${profile.name}`,
       description: project.summary,
-      images: [{ url: project.image, alt: project.imageAlt }],
+      // The share image comes from ./opengraph-image.tsx (X/Twitter falls back to it).
     },
-    twitter: { card: "summary_large_image", title, description: project.summary, images: [project.image] },
+    twitter: { card: "summary_large_image", title, description: project.summary },
   };
 }
 
@@ -125,35 +127,36 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
   return (
     <>
       <BackgroundMain />
+      <AnnouncementBar currentPath={`/work/${project.slug}`} />
       <Navbar />
       <main id="main" className="text-[var(--foreground)]">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
         {/* 1 · Intro */}
         <section className="site-shell pb-12 pt-10 sm:pt-16" aria-labelledby="project-title">
-          <Reveal>
+          <Rise>
             <Link href="/#work" className="rule-link">
               <ArrowLeft size={13} aria-hidden="true" /> All work
             </Link>
-          </Reveal>
-          <Reveal delay={0.05} className="section-index mt-8">
+          </Rise>
+          <Rise delay={0.05} className="section-index mt-8">
             <span className="meta-mono text-[var(--accent)]">{String(index + 1).padStart(2, "0")}</span>
             <span className="meta-mono">{project.category}</span>
             <span className="meta-mono ml-auto">{project.year}</span>
-          </Reveal>
-          <Reveal delay={0.1}>
+          </Rise>
+          <Rise delay={0.1}>
             <h1 id="project-title" className="display-title mt-8 text-4xl sm:text-6xl lg:text-7xl">
               {project.title}
             </h1>
-          </Reveal>
+          </Rise>
           <div className="mt-8 grid gap-8 md:grid-cols-12">
-            <Reveal delay={0.15} className="md:col-span-7">
+            <Rise delay={0.15} className="md:col-span-7">
               <p className="display-lede">{project.summary}</p>
               <div className="mt-6">
                 <ProjectLinks project={project} />
               </div>
-            </Reveal>
-            <Reveal delay={0.2} className="md:col-span-5">
+            </Rise>
+            <Rise delay={0.2} className="md:col-span-5">
               <dl className="grid grid-cols-2 gap-5 border-t border-[var(--line)] pt-5 text-sm md:border-l md:border-t-0 md:pl-8 md:pt-0">
                 <div>
                   <dt className="meta-mono">Role</dt>
@@ -174,17 +177,17 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
                   </dd>
                 </div>
               </dl>
-            </Reveal>
+            </Rise>
           </div>
         </section>
 
         {/* 2 · Preview */}
         <section className="site-shell" aria-label="Project preview">
-          <Reveal className="drafted relative overflow-hidden border border-[var(--line)] bg-[var(--surface-solid)]">
+          <Rise className="drafted relative overflow-hidden border border-[var(--line)] bg-[var(--surface-solid)]">
             <div className="relative aspect-[16/9]">
               <Image src={project.image} alt={project.imageAlt} fill priority sizes="(min-width: 1280px) 1200px, 100vw" className="object-cover object-top" />
             </div>
-          </Reveal>
+          </Rise>
         </section>
 
         <div className="site-shell mt-12 sm:mt-16">
