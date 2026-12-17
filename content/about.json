@@ -1,0 +1,64 @@
+{
+  "timeline": [
+    {
+      "period": "2024 — now",
+      "title": "Independent product builder",
+      "organization": "Self-directed, publicly deployed",
+      "text": "Commerce, hospitality, dashboard, content, and AI-guided products from idea to live URL. Reusable typed components, route-driven filtering, persistent client state."
+    },
+    {
+      "period": "2024 — now",
+      "title": "Freelance frontend developer",
+      "organization": "Client sites, dashboards, MVPs",
+      "text": "Turning rough briefs into scoped landing pages and dashboards, then refining responsive behavior, keyboard access, and mobile spacing."
+    },
+    {
+      "period": "2025",
+      "title": "Frontend developer intern",
+      "organization": "Tech Solutions",
+      "text": "Responsive React components and UI fixes from design feedback; code reviews; documented component usage.",
+      "adminNotes": [
+        "Add location / company context, e.g. \"Tech Solutions · Remote\" or \"Tech Solutions · Addis Ababa\"."
+      ]
+    },
+    {
+      "period": "2023 — now",
+      "title": "Student project lead",
+      "organization": "Haramaya University",
+      "text": "Leading small teams from idea to demo: scoping, splitting implementation, reviewing code, presenting working builds."
+    }
+  ],
+  "education": {
+    "degree": "B.Sc. Software Engineering",
+    "institution": "Haramaya University, Ethiopia",
+    "period": "2023 — expected 2028",
+    "coursework": [
+      "Data Structures & Algorithms",
+      "Database Systems",
+      "Web Programming",
+      "Software Engineering",
+      "Object-Oriented Programming",
+      "Computer Networks"
+    ]
+  },
+  "certificates": [
+    {
+      "title": "Artificial Intelligence Fundamentals",
+      "issuer": "Udacity",
+      "year": "2025",
+      "image": "/docs/ai.png"
+    },
+    {
+      "title": "Programming Fundamentals",
+      "issuer": "Udacity",
+      "year": "2025",
+      "image": "/docs/web.png"
+    },
+    {
+      "title": "Web Programming",
+      "issuer": "HUCISA",
+      "year": "2024",
+      "image": "/docs/web-h.jpg"
+    }
+  ]
+}

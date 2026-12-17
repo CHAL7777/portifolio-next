@@ -1,6 +1,6 @@
 "use client";
 
-import { navItems, profile } from "@/app/data/portfolio";
+import { navItems, profile } from "@/app/data/profile";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import Link from "next/link";

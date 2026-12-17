@@ -1,0 +1,115 @@
+{
+  "areas": [
+    {
+      "title": "Frontend architecture",
+      "text": "Typed components with one shared data shape per entity, URL-driven state where it should be shareable, and explicit loading, empty, and error states.",
+      "evidence": [
+        {
+          "label": "SoleFlow",
+          "href": "/work/soleflow-store"
+        },
+        {
+          "label": "Jalo Hotel",
+          "href": "/work/jalo-hotel"
+        },
+        {
+          "label": "this site",
+          "href": "https://github.com/CHAL7777/portifolio-next"
+        }
+      ]
+    },
+    {
+      "title": "REST APIs",
+      "text": "Endpoints with validated input, honest error shapes, and CORS and environment configuration handled deliberately. FastAPI and Node.",
+      "evidence": [
+        {
+          "label": "Portfolio contact API",
+          "href": "https://github.com/CHAL7777/portifolio-next"
+        },
+        {
+          "label": "fastAPI-class",
+          "href": "https://github.com/CHAL7777/fastAPI-class"
+        },
+        {
+          "label": "hucms",
+          "href": "https://github.com/CHAL7777/hucms"
+        }
+      ]
+    },
+    {
+      "title": "Databases",
+      "text": "Relational schemas in PostgreSQL and MySQL. Constraints over conventions; queries I can read back and explain.",
+      "evidence": [
+        {
+          "label": "Student-Management-System",
+          "href": "https://github.com/CHAL7777/Student-Management-System"
+        },
+        {
+          "label": "hucms",
+          "href": "https://github.com/CHAL7777/hucms"
+        }
+      ]
+    },
+    {
+      "title": "Authentication",
+      "text": "Session and token flows, protected routes, and permission checks that fail safely.",
+      "evidence": [
+        {
+          "label": "Jalo staff portal",
+          "href": "/work/jalo-hotel"
+        },
+        {
+          "label": "Secure-Student-Data-Web-Application",
+          "href": "https://github.com/CHAL7777/Secure-Student-Data-Web-Application"
+        }
+      ]
+    },
+    {
+      "title": "API integration",
+      "text": "Third-party and LLM APIs called from the server so secrets stay off the client, with output validated before it reaches the UI.",
+      "evidence": [
+        {
+          "label": "EthioPath AI",
+          "href": "/work/ethiopath-ai"
+        },
+        {
+          "label": "Telegram bots"
+        }
+      ]
+    },
+    {
+      "title": "Deployment",
+      "text": "Vercel and Netlify deployments, environment-variable boundaries, and build checks before merge.",
+      "evidence": [
+        {
+          "label": "Every live project above",
+          "href": "/#work"
+        }
+      ]
+    },
+    {
+      "title": "Performance",
+      "text": "Image sizing per breakpoint, deferred off-screen media, no layout shift, reduced-motion support.",
+      "evidence": [
+        {
+          "label": "SoleFlow product grid",
+          "href": "/work/soleflow-store"
+        },
+        {
+          "label": "this site",
+          "href": "https://github.com/CHAL7777/portifolio-next"
+        }
+      ]
+    },
+    {
+      "title": "Responsive design",
+      "text": "Layouts tested from 320px up. No accidental horizontal scroll; touch targets sized for thumbs.",
+      "evidence": [
+        {
+          "label": "All shipped projects",
+          "href": "/#work"
+        }
+      ]
+    }
+  ]
+}

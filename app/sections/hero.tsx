@@ -1,6 +1,6 @@
 "use client";
 
-import { profile } from "@/app/data/portfolio";
+import { profile } from "@/app/data/profile";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import Link from "next/link";

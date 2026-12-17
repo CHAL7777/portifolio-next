@@ -1,0 +1,110 @@
+{
+  "groups": [
+    {
+      "title": "Frontend",
+      "note": "Where most of my shipped work lives: component systems, routing, state, responsive layout, and motion that stays out of the way.",
+      "skills": [
+        {
+          "name": "React",
+          "icon": "SiReact"
+        },
+        {
+          "name": "Next.js",
+          "icon": "SiNextdotjs"
+        },
+        {
+          "name": "TypeScript",
+          "icon": "SiTypescript"
+        },
+        {
+          "name": "JavaScript",
+          "icon": "SiJavascript"
+        },
+        {
+          "name": "Tailwind CSS",
+          "icon": "SiTailwindcss"
+        },
+        {
+          "name": "Framer Motion",
+          "icon": "SiFramer"
+        },
+        {
+          "name": "HTML & CSS",
+          "icon": "SiHtml5"
+        }
+      ]
+    },
+    {
+      "title": "Backend",
+      "note": "REST endpoints, validation, authentication, and the unglamorous parts: error shapes, environment config, CORS.",
+      "skills": [
+        {
+          "name": "Node.js",
+          "icon": "SiNodedotjs"
+        },
+        {
+          "name": "FastAPI",
+          "icon": "SiFastapi"
+        },
+        {
+          "name": "Python",
+          "icon": "SiPython"
+        },
+        {
+          "name": "Java",
+          "icon": "FaJava"
+        },
+        {
+          "name": "REST API design"
+        },
+        {
+          "name": "Authentication"
+        }
+      ]
+    },
+    {
+      "title": "Database",
+      "note": "Relational modeling first. Constraints over conventions; queries I can explain.",
+      "skills": [
+        {
+          "name": "PostgreSQL",
+          "icon": "SiPostgresql"
+        },
+        {
+          "name": "MySQL",
+          "icon": "SiMysql"
+        },
+        {
+          "name": "SQL & schema design"
+        },
+        {
+          "name": "Supabase"
+        }
+      ]
+    },
+    {
+      "title": "Tools",
+      "note": "Version control, design handoff, deployment.",
+      "skills": [
+        {
+          "name": "Git",
+          "icon": "SiGit"
+        },
+        {
+          "name": "GitHub",
+          "icon": "SiGithub"
+        },
+        {
+          "name": "Figma",
+          "icon": "SiFigma"
+        },
+        {
+          "name": "Vercel / Netlify"
+        },
+        {
+          "name": "Linux"
+        }
+      ]
+    }
+  ]
+}

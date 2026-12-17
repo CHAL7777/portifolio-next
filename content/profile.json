@@ -1,0 +1,18 @@
+{
+  "name": "Chala Gobena",
+  "shortName": "Chala",
+  "role": "Software Engineer · Full-Stack Web Developer",
+  "tagline": "I build web applications end to end — typed React frontends, REST APIs, and the database schemas underneath them — and ship them to production.",
+  "email": "chalagobena43@gmail.com",
+  "location": "Addis Ababa, Ethiopia",
+  "timezone": "GMT+3",
+  "resumeUrl": "/resume.pdf",
+  "avatar": "/img/chala.jpg",
+  "githubUsername": "CHAL7777",
+  "availability": "Open to freelance, internships, and software engineering roles",
+  "links": {
+    "github": "https://github.com/CHAL7777",
+    "linkedin": "https://www.linkedin.com/in/chala-gobena-01a22b346",
+    "telegram": "https://t.me/chaldev"
+  }
+}

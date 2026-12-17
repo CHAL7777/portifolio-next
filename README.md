@@ -9,7 +9,8 @@ Modern software developer portfolio built with Next.js 16, React 19, TypeScript,
 - Project search and category filtering
 - Animated typing text, counters, reveal motion, scroll progress, and back-to-top button
 - SEO metadata, Open Graph, Twitter card, robots, sitemap, and JSON-LD structured data
-- Contact form with local Next.js route fallback and optional FastAPI backend
+- Contact form that saves to an admin inbox, with an optional webhook and FastAPI backend
+- Password-protected admin panel for content, uploads, messages, and content health (see below)
 - Custom loading state and 404 page
 
 ## Tech Stack
@@ -26,35 +27,21 @@ Modern software developer portfolio built with Next.js 16, React 19, TypeScript,
 ## Project Structure
 
 ```text
+content/                 ← all portfolio copy, as JSON (edited from /admin or by hand)
+  profile.json  projects.json  skills.json  engineering.json  about.json
 app/
-  api/contact/route.ts
-  data/portfolio.ts
-  sections/
-  layout.tsx
-  page.tsx
-  globals.css
-  loading.tsx
-  not-found.tsx
-  robots.ts
-  sitemap.ts
-backend/
-  main.py
-  requirements.txt
-  .env.example
+  admin/                 ← the admin panel (/admin)
+  api/contact/route.ts   ← contact form → inbox (+ optional webhook)
+  data/                  ← typed, build-time-validated views of /content
+  sections/  work/[slug]/  layout.tsx  page.tsx  globals.css
 components/
-  animated-counter.tsx
-  background-main.tsx
-  navbar.tsx
-  reveal.tsx
-  scroll-progress.tsx
-  scroll-to-top.tsx
-  typing-effect.tsx
-docs/
-  portfolio-strategy.md
-public/
-  docs/
-  img/
-  resume.pdf
+  admin/                 ← admin editors and form fields
+lib/
+  content/               ← content schema (zod) and skill icons
+  admin/                 ← auth, GitHub commits, uploads, inbox, health checks
+proxy.ts                 ← redirects signed-out visitors away from /admin
+backend/                 ← optional FastAPI contact service
+public/  docs/
 ```
 
 ## Local Development
@@ -65,6 +52,41 @@ npm run dev
 ```
 
 Open `http://localhost:3000`.
+
+## Admin panel
+
+`/admin` lets you edit the site without touching code:
+
+- **Content**: profile, projects (case studies), skills, engineering areas, timeline, education, certificates. Projects can be added, reordered, featured, and deleted.
+- **Uploads**: screenshots and certificate images go to `public/uploads/`; replacing the resume keeps the `/resume.pdf` address.
+- **Messages**: every contact-form submission lands in an inbox (read / unread / archive / delete).
+- **Content health**: unmeasured metrics, unwritten "What broke" sections, claims without links, and your admin notes.
+
+### How saving works
+
+The copy lives in `content/*.json`. In production, **every save is a git commit** to your repo through the GitHub API, and Vercel redeploys in about a minute. Nothing else to host, and every edit is in git history.
+
+- Content is validated on save *and* at build time. If an invalid file ever reaches the repo, the build fails and Vercel keeps serving the previous deployment.
+- Each save carries the version it was based on, so two tabs can't silently overwrite each other.
+- The admin commits to your production branch, so run `git pull` before pushing local work.
+- Admin notes are never rendered on the site, but they live in the repo, which is public.
+
+In local development without a GitHub token, saves are written straight to `content/` on disk (review them with `git diff`, commit yourself), and messages go to `.data/messages.json` (gitignored).
+
+### Setup
+
+Copy `.env.example` to `.env.local` for development, or set the same variables in Vercel → Settings → Environment Variables.
+
+| Variable | Needed for | Notes |
+| --- | --- | --- |
+| `ADMIN_PASSWORD` | signing in | Long and random. Without it the admin stays locked. |
+| `ADMIN_SESSION_SECRET` | signing in | 32+ characters, e.g. `openssl rand -base64 48`. Changing it (or the password) signs everyone out. |
+| `ADMIN_GITHUB_TOKEN` | saving in production | [Fine-grained token](https://github.com/settings/personal-access-tokens/new): only this repository, **Contents: Read and write**. Without it, production is read-only. |
+| `ADMIN_GITHUB_REPO` / `ADMIN_GITHUB_BRANCH` | saving | `owner/repo` (optional on Vercel) and the production branch (default `main`). |
+| `DATABASE_URL` | the inbox in production | Any Postgres: Supabase (use the pooled connection string), Neon, Vercel Postgres. The table is created on first use, with row-level security on. |
+| `CONTACT_WEBHOOK_URL` | optional | Also forward each message to Slack, Discord, Zapier… |
+
+Then open `/admin` and sign in.
 
 ## Contact Backend
 

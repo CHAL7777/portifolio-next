@@ -466,4 +466,19 @@
       padding: 8rem 0;
     }
   }
+
+  /* ═══════════════════════════════════════════════════════
+     ADMIN — same tokens, denser controls
+     ═══════════════════════════════════════════════════════ */
+
+  .admin .input-field {
+    padding: 0.55rem 0.75rem;
+    font-size: 0.875rem;
+  }
+
+  .admin .button-base {
+    min-height: 2.4rem;
+    padding: 0.55rem 0.95rem;
+    font-size: 0.68rem;
+  }
 }

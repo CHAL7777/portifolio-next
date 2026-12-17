@@ -1,6 +1,6 @@
 "use client";
 
-import { profile } from "@/app/data/portfolio";
+import { profile } from "@/app/data/profile";
 import Reveal from "@/components/reveal";
 import SectionHeading from "@/components/section-heading";
 import { ArrowUpRight, Check, Loader2 } from "lucide-react";

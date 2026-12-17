@@ -1,6 +1,6 @@
 "use client";
 
-import { requestPath } from "@/app/data/portfolio";
+import { requestPath } from "@/app/data/request-path";
 import { useReducedMotion } from "framer-motion";
 import { useId, useState } from "react";
 
