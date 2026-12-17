@@ -119,9 +119,12 @@ export default function Navbar() {
         <div className="flex items-center gap-2">
           <AdminLink variant="nav" />
           <ThemeToggle />
-          <Link href="/#contact" onClick={() => setOpen(false)} className="button-base button-secondary hidden min-h-10 px-4 py-1.5 text-[0.66rem] sm:inline-flex">
-            Let&apos;s talk
-          </Link>
+          {/* Visibility lives on a wrapper: .button-base sets display itself and would override `hidden`. */}
+          <div className="hidden sm:flex">
+            <Link href="/#contact" onClick={() => setOpen(false)} className="button-base button-secondary min-h-10 px-4 py-1.5 text-[0.66rem]">
+              Let&apos;s talk
+            </Link>
+          </div>
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
