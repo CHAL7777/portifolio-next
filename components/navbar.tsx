@@ -6,6 +6,7 @@ import { ArrowUpRight, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useState } from "react";
+import AdminLink from "./admin-link";
 import ThemeToggle from "./theme-toggle";
 
 const ease: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -116,6 +117,7 @@ export default function Navbar() {
         </ul>
 
         <div className="flex items-center gap-2">
+          <AdminLink variant="nav" />
           <ThemeToggle />
           <Link href="/#contact" onClick={() => setOpen(false)} className="button-base button-secondary hidden min-h-10 px-4 py-1.5 text-[0.66rem] sm:inline-flex">
             Let&apos;s talk
@@ -179,6 +181,7 @@ export default function Navbar() {
               <a href={profile.resumeUrl} target="_blank" rel="noopener noreferrer" className="rule-link">
                 Resume <ArrowUpRight size={12} aria-hidden="true" />
               </a>
+              <AdminLink variant="drawer" onClick={() => setOpen(false)} />
             </div>
           </motion.div>
         )}

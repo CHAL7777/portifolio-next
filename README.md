@@ -86,7 +86,7 @@ Copy `.env.example` to `.env.local` for development, or set the same variables i
 | `DATABASE_URL` | the inbox in production | Any Postgres: Supabase (use the pooled connection string), Neon, Vercel Postgres. The table is created on first use, with row-level security on. |
 | `CONTACT_WEBHOOK_URL` | optional | Also forward each message to Slack, Discord, Zapier… |
 
-Then open `/admin` and sign in.
+Then open `/admin` and sign in. After that, an **Admin** button appears in the site's navbar, but only in browsers where you've signed in; visitors never see it.
 
 ## Contact Backend
 

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { isProduction } from "@/lib/admin/config";
+import { ADMIN_HINT_COOKIE } from "@/lib/admin/hint";
 import {
   SESSION_COOKIE,
   SESSION_TTL_SECONDS,
@@ -71,4 +72,6 @@ export async function signIn(password: string): Promise<{ ok: true } | { ok: fal
 export async function signOut() {
   const jar = await cookies();
   jar.set(SESSION_COOKIE, "", { httpOnly: true, secure: isProduction, sameSite: "lax", path: "/admin", maxAge: 0 });
+  // Hide the "Admin" button on the public site again.
+  jar.set(ADMIN_HINT_COOKIE, "", { secure: isProduction, sameSite: "lax", path: "/", maxAge: 0 });
 }
