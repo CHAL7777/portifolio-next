@@ -234,6 +234,201 @@
       ]
     },
     {
+      "slug": "edustream",
+      "title": "EduStream",
+      "category": "EdTech",
+      "year": "2026",
+      "role": "Full-stack developer",
+      "status": "In development",
+      "featured": true,
+      "image": "/uploads/pasted-image-bce324.png",
+      "imageAlt": "EduStream landing page in dark mode. The headline reads “Upload. Optimize. Teach Every Student. On Any Connection.” Beside it, a lecture player card compares file sizes for Original 1080p, EduStream 360p and Audio 64 kbps, and shows a “3G Ready” badge.",
+      "accent": "#ff4a1c",
+      "summary": "Low-bandwidth courseware for Ethiopian students. Lectures are automatically converted on AWS Lambda into 360p video and 64 kbps audio, and every lesson shows its data cost before it plays.",
+      "problem": "Many students in Ethiopia learn on prepaid mobile data and weak 3G. A raw lecture recording runs to hundreds of megabytes, and students don't know what a lesson will cost them until their data bundle is gone. Instructors have no easy way to compress their videos, or to get paid in birr.",
+      "goals": [
+        "Students know a lesson's data cost before they press play.",
+        "Instructors upload once and never compress video by hand.",
+        "Paid lessons can only be reached after a verified payment, and only through links that expire.",
+        "Costs nothing while idle, and deploys or tears down with one command."
+      ],
+      "solution": "Instructors upload a lecture once. A serverless pipeline turns it into a 360p video capped at about 5 MB per minute, plus a 64 kbps audio-only track at about 0.5 MB per minute. Students see the size of every lesson up front and can switch to audio when their connection is weak. They pay in birr through Chapa and stream through personal links that expire after 15 minutes.",
+      "features": [
+        "Every lesson comes as 360p video or audio only, plus PDF handouts.",
+        "Data cost (MB and MB per minute) is shown for each lesson and each course before playback.",
+        "The player checks the connection and suggests audio on 2G, with Data Saver on, or below 0.8 Mbit/s.",
+        "Instructors upload straight to S3 (up to 2 GB) and watch each lesson's status live: Uploaded → Compressing → Ready.",
+        "Chapa checkout (Telebirr, CBE Birr, cards). A course unlocks only after the server confirms the payment with Chapa.",
+        "Amazon Cognito accounts: email verification, password reset, sign-out that revokes the refresh token, and roles that only the API can assign."
+      ],
+      "architecture": "A static Next.js site talks to a FastAPI app running on Lambda behind API Gateway. The API keeps users, courses, lessons, enrollments and payments in DynamoDB. Accounts are handled by Cognito, and Chapa keys are kept in Secrets Manager. Uploads skip the API: the browser sends the file straight to a private S3 bucket using a pre-signed POST. That upload triggers a second Lambda, which runs FFmpeg, writes the 360p MP4 and the MP3 to a separate private bucket, and marks the lesson READY. If a job still fails after Lambda's retries, the event goes to an SQS dead-letter queue. Students stream through pre-signed GET links that expire. Everything is defined in Terraform, and the same code runs on LocalStack and on AWS.",
+      "decisions": [
+        "Upload straight to S3, not through the API. API Gateway rejects request bodies over 10 MB, and a 2 GB lecture would tie up a Lambda. The pre-signed policy enforces file type and size. Trade-off: the API never sees the file, so the processor has to check it (ffprobe, duration limits, free disk space) before transcoding.",
+        "FFmpeg in Lambda instead of AWS MediaConvert. Each transcode is paid for on its own, and the same code runs locally on LocalStack. Trade-off: Lambda's 15-minute limit and limited /tmp space put a ceiling on input size.",
+        "Capped-quality encoding (CRF 28, max 600 kbps) instead of a fixed bitrate. Quality is spent where it's cheap, and the hard bitrate cap means the per-minute data cost shown to students can't be exceeded.",
+        "A payment counts only after the server verifies it with Chapa. The return page and the webhook only trigger that check; they never unlock anything themselves. Trade-off: one extra call to Chapa per payment, and a “pending” state when Chapa is slow.",
+        "DynamoDB on-demand instead of RDS. No cost while idle, and the Lambdas don't need a VPC. Trade-off: queries have to be designed up front, and fixed table names mean one environment per AWS account."
+      ],
+      "challenge": {
+        "bottleneck": "S3 delivers upload events at least once, and Lambda retries a failed async run twice. So the same upload could be processed two or three times, sometimes at the same moment. Worse, if an instructor uploaded a new version mid-transcode, the old run could finish last and overwrite the new video.",
+        "fix": "Each run first claims the lesson with one conditional DynamoDB write, tied to the uploaded file's ETag, so only one run can move it to PROCESSING. Marking it READY or FAILED is conditional too: if a newer file has replaced the one a run was working on, its result is thrown away. Bad input is marked FAILED and never retried; anything else is raised again so Lambda retries it, and it ends up in the dead-letter queue if it keeps failing. A run stuck for more than 20 minutes can be taken over. Integration tests send duplicate events and a crashing event to the deployed LocalStack stack to prove it."
+      },
+      "whatBroke": null,
+      "doDifferently": "Deploy to a real AWS account early. Everything was tested against LocalStack, moto and a mocked Terraform provider, and some differences only show up on real AWS. For example, LocalStack's free plan serves anonymous reads from private buckets. I'd also put CloudFront in front from day one: serving the site and the API from one domain would let me keep tokens in httpOnly cookies instead of localStorage, and students would get media from an edge location closer to them. And I'd store learning progress on the server instead of per device, so a student who switches phones or uses a shared device keeps their place.",
+      "lessons": "In event-driven cloud systems, every event can arrive twice. Idempotency has to be in the first version of the pipeline, not added after the first duplicate.",
+      "result": "Version 1.0 works end to end on LocalStack: upload → 360p video and audio → paid enrollment → expiring stream links. It's covered by 131 automated tests, 13 of them end-to-end tests against the deployed stack. The AWS deployment is written in Terraform and tested offline, but it hasn't been run against a real AWS account yet. Hosting the frontend on CloudFront comes next.",
+      "metrics": [
+        {
+          "label": "Lighthouse perf",
+          "value": null,
+          "note": "mobile, lab"
+        },
+        {
+          "label": "LCP",
+          "value": null,
+          "note": "mobile, lab"
+        },
+        {
+          "label": "Landing page HTML",
+          "value": "12.8 KB",
+          "note": "gzipped, static export"
+        },
+        {
+          "label": "Automated tests",
+          "value": "131",
+          "note": "91 API · 27 processor · 13 end-to-end"
+        },
+        {
+          "label": "Audio-only lesson",
+          "value": "~0.48 MB/min",
+          "note": "64 kbps mono MP3"
+        },
+        {
+          "label": "360p video",
+          "value": "≤ ~5 MB/min",
+          "note": "encoder cap, not measured on real lectures"
+        }
+      ],
+      "technologies": [
+        "Next.js",
+        "TypeScript",
+        "Tailwind CSS 4",
+        "Python",
+        "FastAPI",
+        "AWS Lambda",
+        "API Gateway",
+        "Amazon S3",
+        "DynamoDB",
+        "Amazon Cognito",
+        "SQS",
+        "FFmpeg",
+        "Terraform",
+        "LocalStack"
+      ],
+      "sourceUrl": "https://github.com/CHAL7777/cloud-computing-project",
+      "adminNotes": [
+        "Not deployed to AWS yet (only LocalStack). After deploying: add the Live URL, set Status to Live, remove the 'not run against a real AWS account' sentence from Result, consider Featured.",
+        "What broke — candidates (use only one that really happened): SELinux on Fedora blocked LocalStack's Docker socket, so Lambdas failed with 'Docker not available' (fixed with security_opt label=disable); Fedora's ffmpeg-free has no libx264 (openh264 fallback); S3 event keys arrive URL-encoded ('my lecture.mp4' -> 'my+lecture.mp4').",
+        "Metrics: landing HTML measured with gzip -9 on frontend/out/index.html (18 Dec 2026); test counts from pytest --collect-only; MB/min figures are calculated from encoder settings. Lighthouse/LCP not measured.",
+        "Screenshot was taken in dev mode: the Next.js dev badge shows in the bottom-left corner."
+      ]
+    },
+    {
+      "slug": "telegram-vip-gatekeeper",
+      "title": "VIP Gatekeeper",
+      "category": "SaaS",
+      "year": "2026",
+      "role": "Full-stack developer",
+      "status": "Live · test payments",
+      "image": "/uploads/pasted-image-2-599f66.png",
+      "imageAlt": "VIP Gatekeeper share card on a purple background with the headline “Turn your Telegram channel into a paid membership” and three badges: Verified Chapa payments, Private invite links, Auto-expiry & renewals.",
+      "accent": "#d38ae6",
+      "summary": "A multi-tenant SaaS that turns a private Telegram channel into a paid membership. Subscribers pay in birr through Chapa, a central bot lets only the payer in, and access expires and is removed automatically.",
+      "problem": "Creators in Ethiopia sell access to private Telegram channels by hand: a subscriber sends a payment screenshot, the owner checks it, sends an invite link, and has to remember to remove the member when the month is up. Screenshots can be faked, invite links get forwarded to friends, and expired members stay in because nobody removes them.",
+      "goals": [
+        "A payment counts only when Chapa's API confirms it, never because of a screenshot or a redirect.",
+        "Only the person who paid can get into the channel, even if the invitation is forwarded.",
+        "Reminders, expiry and removal happen without the owner doing anything.",
+        "Owners can never see or change each other's data, enforced by the database itself."
+      ],
+      "solution": "One central Telegram bot serves every channel. An owner signs up on the web dashboard, adds the bot as an admin of their private channel or group, and creates plans. A subscriber picks a plan in the bot and pays with telebirr, CBE Birr, M-PESA or card on Chapa's checkout. Once Chapa confirms the payment, the bot sends a personal invitation that only that Telegram account can use. Every 5 minutes a scheduled job sends reminders 3 days and 1 day before access ends, removes expired members, retries failed invitations and re-checks pending payments. The platform keeps a commission (5% by default) and records what it owes each owner.",
+      "features": [
+        "Payments confirmed only by Chapa's verify API after a signed (HMAC-SHA256) webhook; prices always come from the database.",
+        "Personal join-request invitations: the bot approves the Telegram account that paid and declines everyone else.",
+        "Automatic expiry every 5 minutes, with reminders 3 days and 1 day before access ends. Renewing early adds time instead of losing it.",
+        "Owner dashboard: channel verification, plans, subscribers, transactions, analytics, earnings and CSV export.",
+        "Anti-sharing: protected content is required, and a member who shares access gets a warning, then an automatic ban.",
+        "Admin panel on the web and in the bot: platform revenue, automation health, commission rate and payouts."
+      ],
+      "architecture": "The owner dashboard is a Next.js app on Vercel, running in Dublin next to the Supabase database. It queries Supabase with the signed-in user's session, so Postgres Row Level Security filters every query. The bot and payments run as Supabase Edge Functions (Deno) holding the service-role key: telegram-webhook handles bot updates, chapa-initialize starts a checkout with the price loaded from the database, chapa-webhook checks the signature and re-verifies the payment with Chapa, create-invite makes the personal invitation, chapa-subaccount sets up owners for split payments, and expire-subscriptions runs from Supabase Cron every 5 minutes. Telegram and Chapa can only notify; nothing is trusted until it's re-checked. 20 SQL migrations define the schema, and the guard rails live in the database: unique keys stop one payment from granting access twice, composite foreign keys keep a plan inside its owner's channel, and check constraints make every commission entry add up.",
+      "decisions": [
+        "Bot and payments in Supabase Edge Functions; Next.js only for the dashboard. Webhooks need the service-role key, so keeping them in functions means the website uses it only for admin and health checks. Trade-off: two runtimes (Deno and Node) and two test setups.",
+        "Security enforced in the database, not only in code: Row Level Security on every table, column-level grants so owners can't set their own channel status or commission rate, and composite foreign keys. Trade-off: every feature needs a migration and SQL tests.",
+        "A payment is confirmed only by asking Chapa. The webhook, the redirect and the bot's “check payment” button all trigger the same server-side verify call, which checks status, amount, currency and reference before activating. Trade-off: one extra Chapa call per payment.",
+        "Renewals stack. A new period starts when the current one ends, and removal is skipped while the member has another active subscription, so paying early never loses days. Trade-off: expiry has to look at all of a member's subscriptions for that channel, not just the one that ended.",
+        "Vercel functions in Dublin, beside the database. On the default Washington region every database query crossed the Atlantic and back."
+      ],
+      "challenge": {
+        "bottleneck": "Telegram invite links can be forwarded. My first version sent a one-time link (member_limit 1), but that only guarantees that one person gets in, not that it's the payer. If the payer forwarded it, the friend joined, saw the channel, and the bot could only remove them afterwards.",
+        "fix": "Invitations are now personal join-request links. Tapping one only sends a request: the bot approves the Telegram account that paid (or someone with their own active subscription) and declines everyone else, so a forwarded link lets nobody in, not even briefly. The link is revoked as soon as the payer joins. Telegram doesn't allow a member limit on join-request links, so the bot's check is the only gate, and it's covered by unit tests. Each sharing attempt is a strike: a warning first, then an automatic ban."
+      },
+      "whatBroke": "In production the site URL fell back to http://localhost:3000. Link previews pointed og:image at localhost, so shared links showed no preview card, and sign-up and password-reset emails sent people to localhost. The fix was a single siteUrl() helper: NEXT_PUBLIC_APP_URL if it's set, otherwise Vercel's production domain, otherwise the deployment URL, and never localhost when running on Vercel. Page metadata and auth email redirects both use it now.",
+      "doDifferently": "Choose the hosting region next to the database from day one: Vercel's default Washington region made every query cross the Atlantic until I moved the functions to Dublin. I'd also set up custom email and the live Chapa keys much earlier. Supabase's built-in email sends only about two emails an hour, and so far the whole payment flow has only run in Chapa's test mode, so the first real payment is still the riskiest step.",
+      "lessons": "On a messaging platform, the link isn't the access control. Anything a user can forward will be forwarded, so the check has to happen when someone tries to come in.",
+      "result": "Live at telegramviptg.vercel.app, with the bot, payments and automation running end to end in Chapa's test mode. Every push runs type checks, lint, the build, 91 bot and payment unit tests and 171 SQL checks on a fresh database. Next: live Chapa keys and one real payment, custom email delivery and backups.",
+      "metrics": [
+        {
+          "label": "Lighthouse perf",
+          "value": null,
+          "note": "mobile, lab"
+        },
+        {
+          "label": "LCP",
+          "value": null,
+          "note": "mobile, lab"
+        },
+        {
+          "label": "Bot & payment unit tests",
+          "value": "91",
+          "note": "Deno, run on every push"
+        },
+        {
+          "label": "Database checks",
+          "value": "171",
+          "note": "RLS, payments, payouts; fresh database on every push"
+        },
+        {
+          "label": "Hero animation main thread",
+          "value": "8–11%",
+          "note": "busy on a throttled phone, down from 25–47%"
+        }
+      ],
+      "technologies": [
+        "Next.js",
+        "TypeScript",
+        "Tailwind CSS 4",
+        "shadcn/ui",
+        "Supabase",
+        "PostgreSQL",
+        "Deno",
+        "Supabase Edge Functions",
+        "Telegram Bot API",
+        "Chapa API",
+        "Zod",
+        "Recharts",
+        "Vercel",
+        "GitHub Actions"
+      ],
+      "liveUrl": "https://telegramviptg.vercel.app",
+      "repoVisibility": "private",
+      "adminNotes": [
+        "Image is a placeholder: the app's share card (src/app/opengraph-image.png). Replace it with a dashboard screenshot.",
+        "Not on main yet (branch feature/courses-directory-and-signup-choice): public Channels & courses directory and Buyer/Seller sign-up. Add them to Features once merged and deployed.",
+        "Metrics: 91 Deno tests counted on main (18 Dec 2026); 171 SQL checks from the latest main commit message (3ab43f1); main-thread figures from commit 44f2ca7 (throttled phone). Lighthouse/LCP not measured.",
+        "Launch to-dos: live Chapa keys + one real payment, custom SMTP, backups. Then change Status to Live and update Result and What I'd do differently."
+      ]
+    },
+    {
       "slug": "food-delivery",
       "title": "Food Delivery Web App",
       "category": "Commerce",
@@ -363,49 +558,42 @@
       ]
     },
     {
-      "slug": "edustream",
-      "title": "EduStream",
-      "category": "EdTech",
+      "slug": "study-buddy",
+      "title": "Study Buddy",
+      "category": "SaaS",
       "year": "2026",
-      "role": "Full-stack developer",
-      "status": "In development",
-      "featured": true,
-      "image": "/uploads/pasted-image-bce324.png",
-      "imageAlt": "EduStream landing page in dark mode. The headline reads “Upload. Optimize. Teach Every Student. On Any Connection.” Beside it, a lecture player card compares file sizes for Original 1080p, EduStream 360p and Audio 64 kbps, and shows a “3G Ready” badge.",
-      "accent": "#ff4a1c",
-      "summary": "Low-bandwidth courseware for Ethiopian students. Lectures are automatically converted on AWS Lambda into 360p video and 64 kbps audio, and every lesson shows its data cost before it plays.",
-      "problem": "Many students in Ethiopia learn on prepaid mobile data and weak 3G. A raw lecture recording runs to hundreds of megabytes, and students don't know what a lesson will cost them until their data bundle is gone. Instructors have no easy way to compress their videos, or to get paid in birr.",
+      "role": "Frontend developer",
+      "status": "MVP",
+      "image": "/docs/saas-s.png",
+      "imageAlt": "Study Buddy workspace with task boards, progress rings, and a resource list.",
+      "accent": "#8b5cf6",
+      "summary": "A planning workspace that turns student work into visible priorities, resources, and progress.",
+      "problem": "Students know they have work to do, but the plan is scattered across notes, chats, and memory.",
       "goals": [
-        "Students know a lesson's data cost before they press play.",
-        "Instructors upload once and never compress video by hand.",
-        "Paid lessons can only be reached after a verified payment, and only through links that expire.",
-        "Costs nothing while idle, and deploys or tears down with one command."
+        "Make the next study action visible.",
+        "Avoid becoming project-management overhead."
       ],
-      "solution": "Instructors upload a lecture once. A serverless pipeline turns it into a 360p video capped at about 5 MB per minute, plus a 64 kbps audio-only track at about 0.5 MB per minute. Students see the size of every lesson up front and can switch to audio when their connection is weak. They pay in birr through Chapa and stream through personal links that expire after 15 minutes.",
+      "solution": "A Next.js app shell with task, resource, and progress surfaces built as independent modules so a backend can be added without a rewrite.",
       "features": [
-        "Every lesson comes as 360p video or audio only, plus PDF handouts.",
-        "Data cost (MB and MB per minute) is shown for each lesson and each course before playback.",
-        "The player checks the connection and suggests audio on 2G, with Data Saver on, or below 0.8 Mbit/s.",
-        "Instructors upload straight to S3 (up to 2 GB) and watch each lesson's status live: Uploaded → Compressing → Ready.",
-        "Chapa checkout (Telebirr, CBE Birr, cards). A course unlocks only after the server confirms the payment with Chapa.",
-        "Amazon Cognito accounts: email verification, password reset, sign-out that revokes the refresh token, and roles that only the API can assign."
+        "Task planning",
+        "Resource organization",
+        "Progress view",
+        "Responsive app shell"
       ],
-      "architecture": "A static Next.js site talks to a FastAPI app running on Lambda behind API Gateway. The API keeps users, courses, lessons, enrollments and payments in DynamoDB. Accounts are handled by Cognito, and Chapa keys are kept in Secrets Manager. Uploads skip the API: the browser sends the file straight to a private S3 bucket using a pre-signed POST. That upload triggers a second Lambda, which runs FFmpeg, writes the 360p MP4 and the MP3 to a separate private bucket, and marks the lesson READY. If a job still fails after Lambda's retries, the event goes to an SQS dead-letter queue. Students stream through pre-signed GET links that expire. Everything is defined in Terraform, and the same code runs on LocalStack and on AWS.",
+      "architecture": "App shell with independent task, resource, and progress modules; Framer Motion for transitions between views; structure ready for persistence.",
       "decisions": [
-        "Upload straight to S3, not through the API. API Gateway rejects request bodies over 10 MB, and a 2 GB lecture would tie up a Lambda. The pre-signed policy enforces file type and size. Trade-off: the API never sees the file, so the processor has to check it (ffprobe, duration limits, free disk space) before transcoding.",
-        "FFmpeg in Lambda instead of AWS MediaConvert. Each transcode is paid for on its own, and the same code runs locally on LocalStack. Trade-off: Lambda's 15-minute limit and limited /tmp space put a ceiling on input size.",
-        "Capped-quality encoding (CRF 28, max 600 kbps) instead of a fixed bitrate. Quality is spent where it's cheap, and the hard bitrate cap means the per-minute data cost shown to students can't be exceeded.",
-        "A payment counts only after the server verifies it with Chapa. The return page and the webhook only trigger that check; they never unlock anything themselves. Trade-off: one extra call to Chapa per payment, and a “pending” state when Chapa is slow.",
-        "DynamoDB on-demand instead of RDS. No cost while idle, and the Lambdas don't need a VPC. Trade-off: queries have to be designed up front, and fixed table names mean one environment per AWS account."
+        "The shell is calm and repeatable so it can be opened every day.",
+        "Progress is a workflow signal, not a decorative chart.",
+        "Motion is limited to view transitions."
       ],
       "challenge": {
-        "bottleneck": "S3 delivers upload events at least once, and Lambda retries a failed async run twice. So the same upload could be processed two or three times, sometimes at the same moment. Worse, if an instructor uploaded a new version mid-transcode, the old run could finish last and overwrite the new video.",
-        "fix": "Each run first claims the lesson with one conditional DynamoDB write, tied to the uploaded file's ETag, so only one run can move it to PROCESSING. Marking it READY or FAILED is conditional too: if a newer file has replaced the one a run was working on, its result is thrown away. Bad input is marked FAILED and never retried; anything else is raised again so Lambda retries it, and it ends up in the dead-letter queue if it keeps failing. A run stuck for more than 20 minutes can be taken over. Integration tests send duplicate events and a crashing event to the deployed LocalStack stack to prove it."
+        "bottleneck": "Enough structure to help, not so much that students abandon it — every extra field is a reason to stop opening the app.",
+        "fix": "Tasks, resources, and progress were built as independent modules in one calm, repeatable shell, with motion limited to view transitions, so the daily path is open, see the next action, done."
       },
       "whatBroke": null,
-      "doDifferently": "Deploy to a real AWS account early. Everything was tested against LocalStack, moto and a mocked Terraform provider, and some differences only show up on real AWS. For example, LocalStack's free plan serves anonymous reads from private buckets. I'd also put CloudFront in front from day one: serving the site and the API from one domain would let me keep tokens in httpOnly cookies instead of localStorage, and students would get media from an edge location closer to them. And I'd store learning progress on the server instead of per device, so a student who switches phones or uses a shared device keeps their place.",
-      "lessons": "In event-driven cloud systems, every event can arrive twice. Idempotency has to be in the first version of the pipeline, not added after the first duplicate.",
-      "result": "Version 1.0 works end to end on LocalStack: upload → 360p video and audio → paid enrollment → expiring stream links. It's covered by 131 automated tests, 13 of them end-to-end tests against the deployed stack. The AWS deployment is written in Terraform and tested offline, but it hasn't been run against a real AWS account yet. Hosting the frontend on CloudFront comes next.",
+      "doDifferently": "Only the interface layer exists. I'd add persistence and accounts next, and test the flow with a handful of real students before adding any more features.",
+      "lessons": "Productivity tools should protect momentum. Every extra field has to earn its place.",
+      "result": "A deployed MVP of the interface layer.",
       "metrics": [
         {
           "label": "Lighthouse perf",
@@ -416,50 +604,20 @@
           "label": "LCP",
           "value": null,
           "note": "mobile, lab"
-        },
-        {
-          "label": "Landing page HTML",
-          "value": "12.8 KB",
-          "note": "gzipped, static export"
-        },
-        {
-          "label": "Automated tests",
-          "value": "131",
-          "note": "91 API · 27 processor · 13 end-to-end"
-        },
-        {
-          "label": "Audio-only lesson",
-          "value": "~0.48 MB/min",
-          "note": "64 kbps mono MP3"
-        },
-        {
-          "label": "360p video",
-          "value": "≤ ~5 MB/min",
-          "note": "encoder cap, not measured on real lectures"
         }
       ],
       "technologies": [
         "Next.js",
         "TypeScript",
-        "Tailwind CSS 4",
-        "Python",
-        "FastAPI",
-        "AWS Lambda",
-        "API Gateway",
-        "Amazon S3",
-        "DynamoDB",
-        "Amazon Cognito",
-        "SQS",
-        "FFmpeg",
-        "Terraform",
-        "LocalStack"
+        "Tailwind CSS",
+        "Framer Motion",
+        "Vercel"
       ],
-      "sourceUrl": "https://github.com/CHAL7777/cloud-computing-project",
+      "liveUrl": "https://student-sass.vercel.app/",
+      "sourceUrl": "https://github.com/CHAL7777/studen-saas",
       "adminNotes": [
-        "Not deployed to AWS yet (only LocalStack). After deploying: add the Live URL, set Status to Live, remove the 'not run against a real AWS account' sentence from Result, consider Featured.",
-        "What broke — candidates (use only one that really happened): SELinux on Fedora blocked LocalStack's Docker socket, so Lambdas failed with 'Docker not available' (fixed with security_opt label=disable); Fedora's ffmpeg-free has no libx264 (openh264 fallback); S3 event keys arrive URL-encoded ('my lecture.mp4' -> 'my+lecture.mp4').",
-        "Metrics: landing HTML measured with gzip -9 on frontend/out/index.html (18 Dec 2026); test counts from pytest --collect-only; MB/min figures are calculated from encoder settings. Lighthouse/LCP not measured.",
-        "Screenshot was taken in dev mode: the Next.js dev badge shows in the bottom-left corner."
+        "What broke — ideas: transition jank, state lost between views.",
+        "Lighthouse, mobile lab (17 Dec 2026, median of 3): performance 88, LCP 3.2 s, so the metrics stay hidden for now. Lighthouse reports ~2.2 s of page redirects on load and ~309 KiB of unused JavaScript."
       ]
     },
     {
@@ -528,164 +686,6 @@
         "Verify: marked full-stack, but nothing in this case study describes a server/database layer. Change to \"Frontend developer\" unless it has one.",
         "What broke — ideas: Amharic text rendering, locale redirects.",
         "Lighthouse, mobile lab (17 Dec 2026, median of 3): performance 61 (runs ranged 51–94), LCP 3.5 s, so the metrics stay hidden for now. 1.9 s of main-thread blocking, and / redirects to /en (~930 ms; the Live link now points at /en directly)."
-      ]
-    },
-    {
-      "slug": "study-buddy",
-      "title": "Study Buddy",
-      "category": "SaaS",
-      "year": "2026",
-      "role": "Frontend developer",
-      "status": "MVP",
-      "image": "/docs/saas-s.png",
-      "imageAlt": "Study Buddy workspace with task boards, progress rings, and a resource list.",
-      "accent": "#8b5cf6",
-      "summary": "A planning workspace that turns student work into visible priorities, resources, and progress.",
-      "problem": "Students know they have work to do, but the plan is scattered across notes, chats, and memory.",
-      "goals": [
-        "Make the next study action visible.",
-        "Avoid becoming project-management overhead."
-      ],
-      "solution": "A Next.js app shell with task, resource, and progress surfaces built as independent modules so a backend can be added without a rewrite.",
-      "features": [
-        "Task planning",
-        "Resource organization",
-        "Progress view",
-        "Responsive app shell"
-      ],
-      "architecture": "App shell with independent task, resource, and progress modules; Framer Motion for transitions between views; structure ready for persistence.",
-      "decisions": [
-        "The shell is calm and repeatable so it can be opened every day.",
-        "Progress is a workflow signal, not a decorative chart.",
-        "Motion is limited to view transitions."
-      ],
-      "challenge": {
-        "bottleneck": "Enough structure to help, not so much that students abandon it — every extra field is a reason to stop opening the app.",
-        "fix": "Tasks, resources, and progress were built as independent modules in one calm, repeatable shell, with motion limited to view transitions, so the daily path is open, see the next action, done."
-      },
-      "whatBroke": null,
-      "doDifferently": "Only the interface layer exists. I'd add persistence and accounts next, and test the flow with a handful of real students before adding any more features.",
-      "lessons": "Productivity tools should protect momentum. Every extra field has to earn its place.",
-      "result": "A deployed MVP of the interface layer.",
-      "metrics": [
-        {
-          "label": "Lighthouse perf",
-          "value": null,
-          "note": "mobile, lab"
-        },
-        {
-          "label": "LCP",
-          "value": null,
-          "note": "mobile, lab"
-        }
-      ],
-      "technologies": [
-        "Next.js",
-        "TypeScript",
-        "Tailwind CSS",
-        "Framer Motion",
-        "Vercel"
-      ],
-      "liveUrl": "https://student-sass.vercel.app/",
-      "sourceUrl": "https://github.com/CHAL7777/studen-saas",
-      "adminNotes": [
-        "What broke — ideas: transition jank, state lost between views.",
-        "Lighthouse, mobile lab (17 Dec 2026, median of 3): performance 88, LCP 3.2 s, so the metrics stay hidden for now. Lighthouse reports ~2.2 s of page redirects on load and ~309 KiB of unused JavaScript."
-      ]
-    },
-    {
-      "slug": "telegram-vip-gatekeeper",
-      "title": "VIP Gatekeeper",
-      "category": "SaaS",
-      "year": "2026",
-      "role": "Full-stack developer",
-      "status": "Live · test payments",
-      "image": "/uploads/pasted-image-2-599f66.png",
-      "imageAlt": "VIP Gatekeeper share card on a purple background with the headline “Turn your Telegram channel into a paid membership” and three badges: Verified Chapa payments, Private invite links, Auto-expiry & renewals.",
-      "accent": "#d38ae6",
-      "summary": "A multi-tenant SaaS that turns a private Telegram channel into a paid membership. Subscribers pay in birr through Chapa, a central bot lets only the payer in, and access expires and is removed automatically.",
-      "problem": "Creators in Ethiopia sell access to private Telegram channels by hand: a subscriber sends a payment screenshot, the owner checks it, sends an invite link, and has to remember to remove the member when the month is up. Screenshots can be faked, invite links get forwarded to friends, and expired members stay in because nobody removes them.",
-      "goals": [
-        "A payment counts only when Chapa's API confirms it, never because of a screenshot or a redirect.",
-        "Only the person who paid can get into the channel, even if the invitation is forwarded.",
-        "Reminders, expiry and removal happen without the owner doing anything.",
-        "Owners can never see or change each other's data, enforced by the database itself."
-      ],
-      "solution": "One central Telegram bot serves every channel. An owner signs up on the web dashboard, adds the bot as an admin of their private channel or group, and creates plans. A subscriber picks a plan in the bot and pays with telebirr, CBE Birr, M-PESA or card on Chapa's checkout. Once Chapa confirms the payment, the bot sends a personal invitation that only that Telegram account can use. Every 5 minutes a scheduled job sends reminders 3 days and 1 day before access ends, removes expired members, retries failed invitations and re-checks pending payments. The platform keeps a commission (5% by default) and records what it owes each owner.",
-      "features": [
-        "Payments confirmed only by Chapa's verify API after a signed (HMAC-SHA256) webhook; prices always come from the database.",
-        "Personal join-request invitations: the bot approves the Telegram account that paid and declines everyone else.",
-        "Automatic expiry every 5 minutes, with reminders 3 days and 1 day before access ends. Renewing early adds time instead of losing it.",
-        "Owner dashboard: channel verification, plans, subscribers, transactions, analytics, earnings and CSV export.",
-        "Anti-sharing: protected content is required, and a member who shares access gets a warning, then an automatic ban.",
-        "Admin panel on the web and in the bot: platform revenue, automation health, commission rate and payouts."
-      ],
-      "architecture": "The owner dashboard is a Next.js app on Vercel, running in Dublin next to the Supabase database. It queries Supabase with the signed-in user's session, so Postgres Row Level Security filters every query. The bot and payments run as Supabase Edge Functions (Deno) holding the service-role key: telegram-webhook handles bot updates, chapa-initialize starts a checkout with the price loaded from the database, chapa-webhook checks the signature and re-verifies the payment with Chapa, create-invite makes the personal invitation, chapa-subaccount sets up owners for split payments, and expire-subscriptions runs from Supabase Cron every 5 minutes. Telegram and Chapa can only notify; nothing is trusted until it's re-checked. 20 SQL migrations define the schema, and the guard rails live in the database: unique keys stop one payment from granting access twice, composite foreign keys keep a plan inside its owner's channel, and check constraints make every commission entry add up.",
-      "decisions": [
-        "Bot and payments in Supabase Edge Functions; Next.js only for the dashboard. Webhooks need the service-role key, so keeping them in functions means the website uses it only for admin and health checks. Trade-off: two runtimes (Deno and Node) and two test setups.",
-        "Security enforced in the database, not only in code: Row Level Security on every table, column-level grants so owners can't set their own channel status or commission rate, and composite foreign keys. Trade-off: every feature needs a migration and SQL tests.",
-        "A payment is confirmed only by asking Chapa. The webhook, the redirect and the bot's “check payment” button all trigger the same server-side verify call, which checks status, amount, currency and reference before activating. Trade-off: one extra Chapa call per payment.",
-        "Renewals stack. A new period starts when the current one ends, and removal is skipped while the member has another active subscription, so paying early never loses days. Trade-off: expiry has to look at all of a member's subscriptions for that channel, not just the one that ended.",
-        "Vercel functions in Dublin, beside the database. On the default Washington region every database query crossed the Atlantic and back."
-      ],
-      "challenge": {
-        "bottleneck": "Telegram invite links can be forwarded. My first version sent a one-time link (member_limit 1), but that only guarantees that one person gets in, not that it's the payer. If the payer forwarded it, the friend joined, saw the channel, and the bot could only remove them afterwards.",
-        "fix": "Invitations are now personal join-request links. Tapping one only sends a request: the bot approves the Telegram account that paid (or someone with their own active subscription) and declines everyone else, so a forwarded link lets nobody in, not even briefly. The link is revoked as soon as the payer joins. Telegram doesn't allow a member limit on join-request links, so the bot's check is the only gate, and it's covered by unit tests. Each sharing attempt is a strike: a warning first, then an automatic ban."
-      },
-      "whatBroke": "In production the site URL fell back to http://localhost:3000. Link previews pointed og:image at localhost, so shared links showed no preview card, and sign-up and password-reset emails sent people to localhost. The fix was a single siteUrl() helper: NEXT_PUBLIC_APP_URL if it's set, otherwise Vercel's production domain, otherwise the deployment URL, and never localhost when running on Vercel. Page metadata and auth email redirects both use it now.",
-      "doDifferently": "Choose the hosting region next to the database from day one: Vercel's default Washington region made every query cross the Atlantic until I moved the functions to Dublin. I'd also set up custom email and the live Chapa keys much earlier. Supabase's built-in email sends only about two emails an hour, and so far the whole payment flow has only run in Chapa's test mode, so the first real payment is still the riskiest step.",
-      "lessons": "On a messaging platform, the link isn't the access control. Anything a user can forward will be forwarded, so the check has to happen when someone tries to come in.",
-      "result": "Live at telegramviptg.vercel.app, with the bot, payments and automation running end to end in Chapa's test mode. Every push runs type checks, lint, the build, 91 bot and payment unit tests and 171 SQL checks on a fresh database. Next: live Chapa keys and one real payment, custom email delivery and backups.",
-      "metrics": [
-        {
-          "label": "Lighthouse perf",
-          "value": null,
-          "note": "mobile, lab"
-        },
-        {
-          "label": "LCP",
-          "value": null,
-          "note": "mobile, lab"
-        },
-        {
-          "label": "Bot & payment unit tests",
-          "value": "91",
-          "note": "Deno, run on every push"
-        },
-        {
-          "label": "Database checks",
-          "value": "171",
-          "note": "RLS, payments, payouts; fresh database on every push"
-        },
-        {
-          "label": "Hero animation main thread",
-          "value": "8–11%",
-          "note": "busy on a throttled phone, down from 25–47%"
-        }
-      ],
-      "technologies": [
-        "Next.js",
-        "TypeScript",
-        "Tailwind CSS 4",
-        "shadcn/ui",
-        "Supabase",
-        "PostgreSQL",
-        "Deno",
-        "Supabase Edge Functions",
-        "Telegram Bot API",
-        "Chapa API",
-        "Zod",
-        "Recharts",
-        "Vercel",
-        "GitHub Actions"
-      ],
-      "liveUrl": "https://telegramviptg.vercel.app",
-      "repoVisibility": "private",
-      "adminNotes": [
-        "Image is a placeholder: the app's share card (src/app/opengraph-image.png). Replace it with a dashboard screenshot.",
-        "Not on main yet (branch feature/courses-directory-and-signup-choice): public Channels & courses directory and Buyer/Seller sign-up. Add them to Features once merged and deployed.",
-        "Metrics: 91 Deno tests counted on main (18 Dec 2026); 171 SQL checks from the latest main commit message (3ab43f1); main-thread figures from commit 44f2ca7 (throttled phone). Lighthouse/LCP not measured.",
-        "Launch to-dos: live Chapa keys + one real payment, custom SMTP, backups. Then change Status to Live and update Result and What I'd do differently."
       ]
     }
   ]
