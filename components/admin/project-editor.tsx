@@ -152,7 +152,15 @@ export default function ProjectEditor({
       </FormSection>
 
       <FormSection title="Links">
-        <TextField label="Live URL" type="url" mono value={p.liveUrl} onChange={(v) => set(["liveUrl"], v)} error={err(["liveUrl"])} />
+        <TextField
+          label="Live URL"
+          type="url"
+          mono
+          value={p.liveUrl}
+          onChange={(v) => set(["liveUrl"], v || undefined)}
+          error={err(["liveUrl"])}
+          hint="Leave empty until the project is deployed; the live-site link is hidden until then."
+        />
         <TextField
           id="sourceUrl"
           label="Source URL"

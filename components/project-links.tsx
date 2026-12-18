@@ -14,15 +14,17 @@ export default function ProjectLinks({
 }) {
   return (
     <div className={`flex flex-wrap items-center gap-x-6 gap-y-3 ${className}`}>
-      <a
-        href={project.liveUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="rule-link"
-        aria-label={`Open ${project.title} live site (opens in new tab)`}
-      >
-        Live site <ArrowUpRight size={13} aria-hidden="true" />
-      </a>
+      {project.liveUrl && (
+        <a
+          href={project.liveUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="rule-link"
+          aria-label={`Open ${project.title} live site (opens in new tab)`}
+        >
+          Live site <ArrowUpRight size={13} aria-hidden="true" />
+        </a>
+      )}
       {project.sourceUrl && (
         <a
           href={project.sourceUrl}

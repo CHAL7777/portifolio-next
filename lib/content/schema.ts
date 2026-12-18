@@ -150,7 +150,8 @@ export const projectSchema = z.object({
   result: text(800),
   metrics: z.array(projectMetricSchema).max(8, "At most 8 metrics"),
   technologies: z.array(text(40)).min(1, "Add at least one").max(20),
-  liveUrl: httpUrl,
+  /** Optional: a project that isn't deployed yet shows no live link. */
+  liveUrl: z.preprocess(blankTo(undefined), httpUrl.optional()),
   sourceUrl: z.preprocess(blankTo(undefined), httpUrl.optional()),
   repoVisibility: z.literal("private").optional(),
   adminNotes,

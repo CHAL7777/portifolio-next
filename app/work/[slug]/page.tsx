@@ -250,9 +250,11 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
             <p className="body-copy text-base">{project.result}</p>
             <Metrics metrics={project.metrics} />
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="button-base button-primary">
-                Open live site <ArrowUpRight size={15} aria-hidden="true" />
-              </a>
+              {project.liveUrl && (
+                <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="button-base button-primary">
+                  Open live site <ArrowUpRight size={15} aria-hidden="true" />
+                </a>
+              )}
               {project.sourceUrl && (
                 <a href={project.sourceUrl} target="_blank" rel="noopener noreferrer" className="button-base button-secondary">
                   View source <ArrowUpRight size={15} aria-hidden="true" />
