@@ -600,7 +600,7 @@
       "year": "2026",
       "role": "Full-stack developer",
       "status": "Live · test payments",
-      "image": "/uploads/vip-gatekeeper-card.png",
+      "image": "/uploads/pasted-image-2-599f66.png",
       "imageAlt": "VIP Gatekeeper share card on a purple background with the headline “Turn your Telegram channel into a paid membership” and three badges: Verified Chapa payments, Private invite links, Auto-expiry & renewals.",
       "accent": "#d38ae6",
       "summary": "A multi-tenant SaaS that turns a private Telegram channel into a paid membership. Subscribers pay in birr through Chapa, a central bot lets only the payer in, and access expires and is removed automatically.",
