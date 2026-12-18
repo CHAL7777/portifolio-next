@@ -1,6 +1,103 @@
 {
   "projects": [
     {
+      "slug": "prexam",
+      "title": "PreXam",
+      "category": "EdTech",
+      "year": "2026",
+      "role": "Founder & full-stack developer",
+      "status": "Live",
+      "featured": true,
+      "image": "/uploads/prexam-web.png",
+      "imageAlt": "PreXam website home page: the headline “Achieve your academic goals with PreXam”, an “Explore practice exams” button, and a tablet showing a timed biology mock exam with a 78/100 result card.",
+      "accent": "#3355c0",
+      "summary": "Exam prep for Ethiopian students on Telegram and the web: a quiz bot that 1,300+ users have joined, with 17,000+ questions in 45 subjects, and a mock-exam website that grades inside the database so answer keys never reach the browser.",
+      "problem": "Ethiopian students preparing for national, remedial, freshman and university exit exams mostly practise from scattered PDFs and Telegram channels. They get no timer, no score and no picture of which chapters they're weak in, and an online quiz is only useful if the answers aren't one click away.",
+      "goals": [
+        "Practice inside Telegram, where students already spend their time.",
+        "Show each student their weak chapters, not just a score.",
+        "Mock exams that feel real: timed, graded instantly, with no way to peek at the answer key.",
+        "Let a small admin team manage questions, payments and users without touching code."
+      ],
+      "solution": "Two products. The PreXam Quiz bot (@Prexambot) runs chapter quizzes as native Telegram polls, mock exams, daily challenges, leaderboards and referrals, shows each student their weak areas, and has a paid premium tier. The PreXam website (prexams.vercel.app) runs timed mock exams in a fullscreen Secure Exam Mode, grades them on the server and shows a question-by-question review with explanations.",
+      "features": [
+        "Chapter quizzes as native Telegram polls, plus mock exams, daily challenges and leaderboards.",
+        "A bank of 17,000+ questions in 45 subjects, imported from CSV by admins.",
+        "Weak Areas: per-chapter accuracy tells each student what to practise next.",
+        "Premium tier with admin-approved payments, and rewards for referrals.",
+        "Timed web mock exams with instant results and a question-by-question review with explanations.",
+        "Secure Exam Mode: tab switches, app switches and fullscreen exits are recorded and shown to admins live.",
+        "Admin tools on both: users, questions, payments, broadcasts and analytics in the bot; exam publishing and integrity review on the web."
+      ],
+      "architecture": "The bot is Python: aiogram 3 handlers behind a FastAPI webhook, packaged with Docker and running on Koyeb with a /ping health check. Data lives in PostgreSQL through async SQLAlchemy with Alembic migrations, with caching, rate-limiting middleware and scheduled jobs for reminders and expiry. The website is Next.js 16 on Vercel with Supabase for Postgres, Auth (email and Google) and Realtime. Its exam logic lives in the database: answer keys sit in a table with no student-facing read policy, start_attempt() and submit_attempt() run as security-definer functions, timers are checked against the server clock, and attempt_review() returns the key only for a finished attempt the student owns. 12 SQL migrations define the schema, with row-level security on every table.",
+      "decisions": [
+        "Quizzes as native Telegram polls instead of custom buttons: Telegram renders them and they work on every client. Trade-off: answers arrive as separate updates, so stale or repeated answers have to be rejected.",
+        "A webhook on Koyeb instead of long polling: one container answers Telegram's updates and serves the health check and the admin web panel. Trade-off: every request must carry the webhook secret, and the check fails closed.",
+        "Grade on the server, in the database. The website never sends answer keys to the browser before submission; a security-definer function scores the attempt. Trade-off: the review screen needs its own function that checks ownership and completion before revealing the key.",
+        "Timers use the database clock. The exam page measures its own clock's drift against server time instead of trusting the device, because desktop clocks are often a minute or more off.",
+        "Payments are approved by admins for now, with row-locked approval so the same payment can't be approved twice. Trade-off: students wait for a person."
+      ],
+      "challenge": {
+        "bottleneck": "A mock exam is only worth something if students can't see the answers. In a Supabase app the browser talks to the database directly, so anything a student's session can read, the student can read with developer tools, including an answer column on the questions table.",
+        "fix": "The answer key lives in its own table with no student-facing read policy, so the API returns zero rows to students. Starting and submitting an attempt run as security-definer functions that grade on the server, and the review function reveals keys and explanations only for an attempt the caller owns and has already finished."
+      },
+      "whatBroke": "The exam page noticed when a student switched tab, switched app, left fullscreen Secure Exam Mode or closed the page, and the exam briefing told students this was “detected and reported”. It wasn't: the events never left the browser, so only the student ever saw them. They're now stored per attempt: students can only append events to their own live attempt, never read, change or delete them, and admins watch them live through Supabase Realtime.",
+      "doDifferently": "I'd write tests for the money and scoring paths first. A review of the bot found payment and scoring-integrity defects that only got regression tests afterwards: row-locked payment approval and rejecting stale poll answers. I'd also record what the exam page detects from the first version, instead of only showing it to the student.",
+      "lessons": "Real users find the gap between what the interface promises and what the system does. If a screen says something is recorded, check that it actually is.",
+      "result": "Both are live. 1,300+ users have joined the bot (1,317 on the admin dashboard in December 2026), and the bank holds 17,186 questions across 45 subjects. The website runs timed mock exams with server-side grading at prexams.vercel.app, and the bot is at t.me/Prexambot.",
+      "metrics": [
+        {
+          "label": "Bot users joined",
+          "value": "1,317",
+          "note": "admin dashboard, Dec 2026"
+        },
+        {
+          "label": "Questions",
+          "value": "17,186",
+          "note": "45 subjects, 4 categories"
+        },
+        {
+          "label": "Bot automated tests",
+          "value": "467",
+          "note": "pytest; CI also runs ruff and mypy"
+        },
+        {
+          "label": "Lighthouse perf",
+          "value": null,
+          "note": "mobile, lab"
+        },
+        {
+          "label": "LCP",
+          "value": null,
+          "note": "mobile, lab"
+        }
+      ],
+      "technologies": [
+        "Python",
+        "aiogram",
+        "FastAPI",
+        "PostgreSQL",
+        "SQLAlchemy",
+        "Alembic",
+        "Docker",
+        "Koyeb",
+        "Next.js",
+        "TypeScript",
+        "Supabase",
+        "React Query",
+        "Zod",
+        "Vercel"
+      ],
+      "liveUrl": "https://prexams.vercel.app",
+      "repoVisibility": "private",
+      "adminNotes": [
+        "Bot: t.me/Prexambot (private repo CHAL7777/bot). Website: prexams.vercel.app (private repo CHAL7777/prexam).",
+        "Numbers from the bot's admin dashboard, 16 Dec 2026: 1,317 users (+1 that week), 17,186 questions, 45 subjects, 4 categories, 3 admins. 1,288 of the 1,317 were waiting for approval and can't reach the question bank, so the page says “joined”, not “active”.",
+        "467 = test functions counted in the bot repo (18 Dec 2026), not a run result.",
+        "Card image is a screenshot of the live website taken 18 Dec 2026; replace it with your own if you like."
+      ]
+    },
+    {
       "slug": "jalo-hotel",
       "title": "Jalo Hotel & Resort",
       "category": "Hospitality",
@@ -339,7 +436,7 @@
       "category": "SaaS",
       "year": "2026",
       "role": "Full-stack developer",
-      "status": "Live · test payments",
+      "status": "In development",
       "featured": true,
       "image": "/uploads/pasted-image-2-599f66.png",
       "imageAlt": "VIP Gatekeeper share card on a purple background with the headline “Turn your Telegram channel into a paid membership” and three badges: Verified Chapa payments, Private invite links, Auto-expiry & renewals.",
@@ -376,7 +473,7 @@
       "whatBroke": "In production the site URL fell back to http://localhost:3000. Link previews pointed og:image at localhost, so shared links showed no preview card, and sign-up and password-reset emails sent people to localhost. The fix was a single siteUrl() helper: NEXT_PUBLIC_APP_URL if it's set, otherwise Vercel's production domain, otherwise the deployment URL, and never localhost when running on Vercel. Page metadata and auth email redirects both use it now.",
       "doDifferently": "Choose the hosting region next to the database from day one: Vercel's default Washington region made every query cross the Atlantic until I moved the functions to Dublin. I'd also set up custom email and the live Chapa keys much earlier. Supabase's built-in email sends only about two emails an hour, and so far the whole payment flow has only run in Chapa's test mode, so the first real payment is still the riskiest step.",
       "lessons": "On a messaging platform, the link isn't the access control. Anything a user can forward will be forwarded, so the check has to happen when someone tries to come in.",
-      "result": "Live at telegramviptg.vercel.app, with the bot, payments and automation running end to end in Chapa's test mode. Every push runs type checks, lint, the build, 91 bot and payment unit tests and 171 SQL checks on a fresh database. Next: live Chapa keys and one real payment, custom email delivery and backups.",
+      "result": "Not launched yet. The bot, payments and automation have only run in Chapa's test mode, and no real customers use it. Every push runs type checks, lint, the build, 91 bot and payment unit tests and 171 SQL checks on a fresh database. Before launch: live Chapa keys and one real payment, custom email delivery and backups.",
       "metrics": [
         {
           "label": "Lighthouse perf",
@@ -420,13 +517,12 @@
         "Vercel",
         "GitHub Actions"
       ],
-      "liveUrl": "https://telegramviptg.vercel.app",
       "repoVisibility": "private",
       "adminNotes": [
         "Image is a placeholder: the app's share card (src/app/opengraph-image.png). Replace it with a dashboard screenshot.",
         "Not on main yet (branch feature/courses-directory-and-signup-choice): public Channels & courses directory and Buyer/Seller sign-up. Add them to Features once merged and deployed.",
         "Metrics: 91 Deno tests counted on main (18 Dec 2026); 171 SQL checks from the latest main commit message (3ab43f1); main-thread figures from commit 44f2ca7 (throttled phone). Lighthouse/LCP not measured.",
-        "Launch to-dos: live Chapa keys + one real payment, custom SMTP, backups. Then change Status to Live and update Result and What I'd do differently."
+        "18 Dec 2026: status set to In development and the live link removed, because it isn't launched or in real use. Launch to-dos: live Chapa keys + one real payment, custom SMTP, backups. Then add the Live URL back, set Status to Live and update Result."
       ]
     },
     {
