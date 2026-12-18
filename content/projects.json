@@ -492,6 +492,105 @@
         "What broke — ideas: transition jank, state lost between views.",
         "Lighthouse, mobile lab (17 Dec 2026, median of 3): performance 88, LCP 3.2 s, so the metrics stay hidden for now. Lighthouse reports ~2.2 s of page redirects on load and ~309 KiB of unused JavaScript."
       ]
+    },
+    {
+      "slug": "edustream",
+      "title": "EduStream",
+      "category": "EdTech",
+      "year": "2026",
+      "role": "Full-stack developer",
+      "status": "In development",
+      "image": "/uploads/pasted-image-bce324.png",
+      "imageAlt": "EduStream landing page in dark mode. The headline reads “Upload. Optimize. Teach Every Student. On Any Connection.” Beside it, a lecture player card compares file sizes for Original 1080p, EduStream 360p and Audio 64 kbps, and shows a “3G Ready” badge.",
+      "accent": "#ff4a1c",
+      "summary": "Low-bandwidth courseware for Ethiopian students. Lectures are automatically converted on AWS Lambda into 360p video and 64 kbps audio, and every lesson shows its data cost before it plays.",
+      "problem": "Many students in Ethiopia learn on prepaid mobile data and weak 3G. A raw lecture recording runs to hundreds of megabytes, and students don't know what a lesson will cost them until their data bundle is gone. Instructors have no easy way to compress their videos, or to get paid in birr.",
+      "goals": [
+        "Students know a lesson's data cost before they press play.",
+        "Instructors upload once and never compress video by hand.",
+        "Paid lessons can only be reached after a verified payment, and only through links that expire.",
+        "Costs nothing while idle, and deploys or tears down with one command."
+      ],
+      "solution": "Instructors upload a lecture once. A serverless pipeline turns it into a 360p video capped at about 5 MB per minute, plus a 64 kbps audio-only track at about 0.5 MB per minute. Students see the size of every lesson up front and can switch to audio when their connection is weak. They pay in birr through Chapa and stream through personal links that expire after 15 minutes.",
+      "features": [
+        "Every lesson comes as 360p video or audio only, plus PDF handouts.",
+        "Data cost (MB and MB per minute) is shown for each lesson and each course before playback.",
+        "The player checks the connection and suggests audio on 2G, with Data Saver on, or below 0.8 Mbit/s.",
+        "Instructors upload straight to S3 (up to 2 GB) and watch each lesson's status live: Uploaded → Compressing → Ready.",
+        "Chapa checkout (Telebirr, CBE Birr, cards). A course unlocks only after the server confirms the payment with Chapa.",
+        "Amazon Cognito accounts: email verification, password reset, sign-out that revokes the refresh token, and roles that only the API can assign."
+      ],
+      "architecture": "A static Next.js site talks to a FastAPI app running on Lambda behind API Gateway. The API keeps users, courses, lessons, enrollments and payments in DynamoDB. Accounts are handled by Cognito, and Chapa keys are kept in Secrets Manager. Uploads skip the API: the browser sends the file straight to a private S3 bucket using a pre-signed POST. That upload triggers a second Lambda, which runs FFmpeg, writes the 360p MP4 and the MP3 to a separate private bucket, and marks the lesson READY. If a job still fails after Lambda's retries, the event goes to an SQS dead-letter queue. Students stream through pre-signed GET links that expire. Everything is defined in Terraform, and the same code runs on LocalStack and on AWS.",
+      "decisions": [
+        "Upload straight to S3, not through the API. API Gateway rejects request bodies over 10 MB, and a 2 GB lecture would tie up a Lambda. The pre-signed policy enforces file type and size. Trade-off: the API never sees the file, so the processor has to check it (ffprobe, duration limits, free disk space) before transcoding.",
+        "FFmpeg in Lambda instead of AWS MediaConvert. Each transcode is paid for on its own, and the same code runs locally on LocalStack. Trade-off: Lambda's 15-minute limit and limited /tmp space put a ceiling on input size.",
+        "Capped-quality encoding (CRF 28, max 600 kbps) instead of a fixed bitrate. Quality is spent where it's cheap, and the hard bitrate cap means the per-minute data cost shown to students can't be exceeded.",
+        "A payment counts only after the server verifies it with Chapa. The return page and the webhook only trigger that check; they never unlock anything themselves. Trade-off: one extra call to Chapa per payment, and a “pending” state when Chapa is slow.",
+        "DynamoDB on-demand instead of RDS. No cost while idle, and the Lambdas don't need a VPC. Trade-off: queries have to be designed up front, and fixed table names mean one environment per AWS account."
+      ],
+      "challenge": {
+        "bottleneck": "S3 delivers upload events at least once, and Lambda retries a failed async run twice. So the same upload could be processed two or three times, sometimes at the same moment. Worse, if an instructor uploaded a new version mid-transcode, the old run could finish last and overwrite the new video.",
+        "fix": "Each run first claims the lesson with one conditional DynamoDB write, tied to the uploaded file's ETag, so only one run can move it to PROCESSING. Marking it READY or FAILED is conditional too: if a newer file has replaced the one a run was working on, its result is thrown away. Bad input is marked FAILED and never retried; anything else is raised again so Lambda retries it, and it ends up in the dead-letter queue if it keeps failing. A run stuck for more than 20 minutes can be taken over. Integration tests send duplicate events and a crashing event to the deployed LocalStack stack to prove it."
+      },
+      "whatBroke": null,
+      "doDifferently": "Deploy to a real AWS account early. Everything was tested against LocalStack, moto and a mocked Terraform provider, and some differences only show up on real AWS. For example, LocalStack's free plan serves anonymous reads from private buckets. I'd also put CloudFront in front from day one: serving the site and the API from one domain would let me keep tokens in httpOnly cookies instead of localStorage, and students would get media from an edge location closer to them. And I'd store learning progress on the server instead of per device, so a student who switches phones or uses a shared device keeps their place.",
+      "lessons": "In event-driven cloud systems, every event can arrive twice. Idempotency has to be in the first version of the pipeline, not added after the first duplicate.",
+      "result": "Version 1.0 works end to end on LocalStack: upload → 360p video and audio → paid enrollment → expiring stream links. It's covered by 131 automated tests, 13 of them end-to-end tests against the deployed stack. The AWS deployment is written in Terraform and tested offline, but it hasn't been run against a real AWS account yet. Hosting the frontend on CloudFront comes next.",
+      "metrics": [
+        {
+          "label": "Lighthouse perf",
+          "value": null,
+          "note": "mobile, lab"
+        },
+        {
+          "label": "LCP",
+          "value": null,
+          "note": "mobile, lab"
+        },
+        {
+          "label": "Landing page HTML",
+          "value": "12.8 KB",
+          "note": "gzipped, static export"
+        },
+        {
+          "label": "Automated tests",
+          "value": "131",
+          "note": "91 API · 27 processor · 13 end-to-end"
+        },
+        {
+          "label": "Audio-only lesson",
+          "value": "~0.48 MB/min",
+          "note": "64 kbps mono MP3"
+        },
+        {
+          "label": "360p video",
+          "value": "≤ ~5 MB/min",
+          "note": "encoder cap, not measured on real lectures"
+        }
+      ],
+      "technologies": [
+        "Next.js",
+        "TypeScript",
+        "Tailwind CSS 4",
+        "Python",
+        "FastAPI",
+        "AWS Lambda",
+        "API Gateway",
+        "Amazon S3",
+        "DynamoDB",
+        "Amazon Cognito",
+        "SQS",
+        "FFmpeg",
+        "Terraform",
+        "LocalStack"
+      ],
+      "sourceUrl": "https://github.com/CHAL7777/cloud-computing-project",
+      "adminNotes": [
+        "Not deployed to AWS yet (only LocalStack). After deploying: add the Live URL, set Status to Live, remove the 'not run against a real AWS account' sentence from Result, consider Featured.",
+        "What broke — candidates (use only one that really happened): SELinux on Fedora blocked LocalStack's Docker socket, so Lambdas failed with 'Docker not available' (fixed with security_opt label=disable); Fedora's ffmpeg-free has no libx264 (openh264 fallback); S3 event keys arrive URL-encoded ('my lecture.mp4' -> 'my+lecture.mp4').",
+        "Metrics: landing HTML measured with gzip -9 on frontend/out/index.html (18 Dec 2026); test counts from pytest --collect-only; MB/min figures are calculated from encoder settings. Lighthouse/LCP not measured.",
+        "Screenshot was taken in dev mode: the Next.js dev badge shows in the bottom-left corner."
+      ]
     }
   ]
 }
