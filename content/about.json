@@ -13,15 +13,6 @@
       "text": "Turning rough briefs into scoped landing pages and dashboards, then refining responsive behavior, keyboard access, and mobile spacing."
     },
     {
-      "period": "2025",
-      "title": "Frontend developer intern",
-      "organization": "Tech Solutions",
-      "text": "Responsive React components and UI fixes from design feedback; code reviews; documented component usage.",
-      "adminNotes": [
-        "Add location / company context, e.g. \"Tech Solutions · Remote\" or \"Tech Solutions · Addis Ababa\"."
-      ]
-    },
-    {
       "period": "2023 — now",
       "title": "Student project lead",
       "organization": "Haramaya University",
@@ -38,7 +29,8 @@
       "Web Programming",
       "Software Engineering",
       "Object-Oriented Programming",
-      "Computer Networks"
+      "Computer Networks",
+      "AI/ML"
     ]
   },
   "certificates": [
