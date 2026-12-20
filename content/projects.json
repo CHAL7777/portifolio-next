@@ -186,7 +186,7 @@
       "role": "Frontend developer",
       "status": "Live",
       "featured": true,
-      "image": "/docs/nike.png",
+      "image": "/uploads/pasted-image-4-f3df9d.png",
       "imageAlt": "SoleFlow storefront home page showing a featured sneaker, price, quick-add button, and category filters.",
       "accent": "#2dd4bf",
       "summary": "A sneaker storefront built around fast catalog scanning, product detail pages, and a cart and wishlist that survive navigation.",
