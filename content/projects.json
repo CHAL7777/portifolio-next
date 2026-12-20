@@ -246,7 +246,7 @@
         "Framer Motion",
         "Vercel"
       ],
-      "liveUrl": "https://chala-product-store.vercel.app/",
+      "liveUrl": "https://chala-sole.vercel.app/",
       "sourceUrl": "https://github.com/CHAL7777/chala-product-store",
       "adminNotes": [
         "Role is frontend only: the repo is a Vite + React SPA with static product data and localStorage persistence — no server or database layer.",
